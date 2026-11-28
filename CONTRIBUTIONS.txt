@@ -21,6 +21,7 @@ Wrote the purpose and author comment for main.cpp and added it to Micah_branch i
 
 Updated the menu in main to include the full menu (1 - 17)
 
+Updated 3 of the 4 sections in README.txt (Purpose, Build/Run Commands, and Layout)
 
 Team Member:
 
