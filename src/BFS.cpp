@@ -1,6 +1,8 @@
 #include "BFS.h"
 
 #include <queue>
+#include <iostream>
+#include <vector>
 
 using namespace std;
 
@@ -19,9 +21,8 @@ BFSResult breadthFirstSearch(CampusGraph& graph, string start) {
     result.found = true;
 
     int size = graph.buildings.size();
-
+    
     vector<bool> visited(size, false);
-
     result.distances.resize(size, -1);
 
     queue<int> pending;
@@ -38,13 +39,10 @@ BFSResult breadthFirstSearch(CampusGraph& graph, string start) {
         pending.pop();
 
         // Add building to visit order.
-        result.visitOrder.push_back(
-            graph.buildings[current].name
-        );
+        result.visitOrder.push_back(graph.buildings[current].name);
 
         // Check all neighbors.
-        for (int i = 0;
-             i < graph.buildings[current].neighbors.size(); i++) {
+        for (int i = 0; i < graph.buildings[current].neighbors.size(); i++) {
 
             int next = graph.buildings[current].neighbors[i];
 
@@ -52,8 +50,7 @@ BFSResult breadthFirstSearch(CampusGraph& graph, string start) {
 
                 visited[next] = true;
 
-                result.distances[next] =
-                    result.distances[current] + 1;
+                result.distances[next] = result.distances[current] + 1;
 
                 pending.push(next);
             }
@@ -81,10 +78,18 @@ PathResult shortestPath(CampusGraph& graph, string start, string destination) {
     int size = graph.buildings.size();
 
     vector<bool> visited(size, false);
-
     vector<int> parent(size, -1);
 
     queue<int> pending;
+
+    //Handle same starting and destination building
+    if(startIndex == endIndex) {
+        result.found = true;
+        result.path.push_back(graph.buildings[startIndex].name;
+        result.connections = 0;
+
+        return result;
+    }
 
     visited[startIndex] = true;
     pending.push(startIndex);
@@ -99,15 +104,13 @@ PathResult shortestPath(CampusGraph& graph, string start, string destination) {
             break;
         }
 
-        for (int i = 0;
-             i < graph.buildings[current].neighbors.size(); i++) {
+        for (int i = 0; i < graph.buildings[current].neighbors.size(); i++) {
 
             int next = graph.buildings[current].neighbors[i];
 
             if (!visited[next]) {
 
                 visited[next] = true;
-
                 parent[next] = current;
 
                 pending.push(next);
@@ -130,16 +133,13 @@ PathResult shortestPath(CampusGraph& graph, string start, string destination) {
     while (current != -1) {
 
         reversePath.push_back(current);
-
         current = parent[current];
     }
 
     // Reverse the path to get the correct order.
     for (int i = reversePath.size() - 1; i >= 0; i--) {
 
-        result.path.push_back(
-            graph.buildings[reversePath[i]].name
-        );
+        result.path.push_back(graph.buildings[reversePath[i]].name);
     }
 
     result.connections = result.path.size() - 1;
@@ -166,17 +166,14 @@ void displayBFS(CampusGraph& graph, BFSResult result) {
         cout << name << " - Distance: " << result.distances[index] << endl;
     }
 
-    cout << "Reachable buildings: "
-         << result.reachableCount << endl;
+    cout << "Reachable buildings: " << result.reachableCount << endl;
 }
 
 // Display shortest path results.
 void displayPath(PathResult result, string start, string destination) {
 
     if (!result.found) {
-        cout << "No path found from "
-             << start << " to "
-             << destination << endl;
+        cout << "No path found from "<< start << " to " << destination << endl;
 
         return;
     }
@@ -188,6 +185,5 @@ void displayPath(PathResult result, string start, string destination) {
         cout << result.path[i] << endl;
     }
 
-    cout << "Total connections: "
-         << result.connections << endl;
+    cout << "Total connections: " << result.connections << endl;
 }
