@@ -5,11 +5,12 @@ Purpose:
 This source file provides the implementation of the function declarations, private variables, and the hash
 table that are defined in HashTable.h. It has a custom hash function is used to store the facilities recorded
 in facilities.txt into the hash table using the facility ID. The hash table is Open Adressing and uses Linear 
-Probing to handle collisions. Their are also functions for printing the hash table in file order and searching
+Probing to handle collisions. There are also functions for printing the hash table in file order and searching
 the table by hashing a user-inputted facility ID.
 
-Some functions, such as SearchByName and SearchByCategory, are not implemented into
-the code yet because they are not required for Milestone 1.
+The final project submission now has functions that allow the user to search for a facility by its name or
+category, as well as a function that prints a facility category report that outputs the specified information
+about the facility categories.
 
 Author: Micah Yarbrough
 
@@ -46,20 +47,20 @@ int HashTable::Hash(string facID){
 */
 
 void HashTable::StoreFacility(ifstream& facFile){
-
+	
 	hTable.resize(numBuckets);
 	key_Fac tempPair;
 	Facility tempFac;
 	char line[100];
 	string tempStr;
 	int lineCount = 0;
-	int i, j , hKey;
+	int i, j, hKey;
 	
 	facFile.ignore(numeric_limits<streamsize>::max(), '\n');	//ensures the first line of the file is skipped
 	
 	
 	while(facFile.getline(line, 100)){
-
+		
 		++lineCount;
 		int barCount = 0;
 		int count, countA, countB, countC;
@@ -86,7 +87,7 @@ void HashTable::StoreFacility(ifstream& facFile){
 					countB = count;
 				}
 				else if(barCount == 3){
-					
+
 					countC = count;
 				}
 			}
@@ -96,7 +97,7 @@ void HashTable::StoreFacility(ifstream& facFile){
 			}
 			
 		}
-
+		
 		tempStr = line;
 		tempStr.erase(countA - 1);
 		tempStr.at(0) = toupper(tempStr.at(0));		//capitilizes the f in the facility ID beofre hashing or putting it into tempFac
@@ -135,21 +136,21 @@ void HashTable::StoreFacility(ifstream& facFile){
 		*/
 		
 		tempStr = tempFac.GetID();
-
+		
 		int dupeID = 0;
 		char c2, c3, c4;
-
+		
 		if(tempStr.size() == 4){
 			
 			c2 = static_cast<char>(tempStr.at(1));
 			c3 = static_cast<char>(tempStr.at(2));
 			c4 = static_cast<char>(tempStr.at(3));
-
+		
 			for(i = 0; i < hTable.size(); ++i){				//this for-loop checks if any of the elements in the hash table have the same facility ID as the new facility that we want to add
 			
 				tempPair = hTable[i];
 			
-				if(tempStr == tempPair.fac.GetID()){
+				if(tempStr == tempPair.facIDK){
 					++dupeID;
 					break;
 				}
@@ -200,26 +201,30 @@ void HashTable::StoreFacility(ifstream& facFile){
 			continue;
 		}
 		else{
-
+			
 			hKey = Hash(tempStr);
 			
 			if(lineCount > 1){									//this conditional statement checks if the program is currently on line 1
 			
-				int dupe = 0;		//dupe is used to tell if a facility has been seen already.
-				int tempKey = hKey;	//copy of hKey to preserve hKey's value
+				int dupe = 0;									//dupe is used to tell if a facility has been seen already.
+				int tempKey = hKey;								//copy of hKey to preserve hKey's value
+				int tempKey2;
 			
 				for(i = 0; i < hTable.size(); ++i){
 				
-					tempPair = hTable[i];
+					tempPair = hTable[tempKey];
+					tempKey2 = Hash(tempPair.facIDK);
 				
-					if(tempKey == tempPair.key){				//this for-loop implements a rough linear probing collision handling strategy
+					if(tempKey == tempKey2){				//this for-loop implements a rough linear probing collision handling strategy
 					
+						cout << tempStr << endl;
 					
 						for(j = 0; j < hTable.size(); ++j){
 						
-							tempPair = hTable[tempPair.key];
+							tempPair = hTable[tempKey];
+							tempKey2 = Hash(tempPair.facIDK);
 							
-							if(tempKey == tempPair.key){
+							if(tempKey == tempKey2){
 								
 								++numCol;
 							}
@@ -229,18 +234,16 @@ void HashTable::StoreFacility(ifstream& facFile){
 							}
 							
 							
-							if(hKey >= 241){					//this if-else statement should make hKey 0 when it equals maax capacity (although then we'd need to check it against the either buckets)
+							if(tempKey >= 241){					//this if-else statement should make hKey 0 when it equals max capacity (although then we'd need to check it against the either buckets)
 								tempKey = 0;
-								tempPair = 0;
 							}
 							else if(tempKey < 241){
 								++tempKey;
-								++tempPair.key;
 							}
 							
 						}
 						
-						tempPair = {tempKey, tempFac};
+						tempPair = {tempStr, tempFac};
 						hTable[tempKey] = tempPair;
 						fileOrder.push_back(tempFac);
 						++dupe;
@@ -256,8 +259,10 @@ void HashTable::StoreFacility(ifstream& facFile){
 			
 			
 				if(dupe == 0){							//if a duplicate facility ID wasn't found, then enter the new facility with tempPair unaffected by collsion handling
-					tempPair = {hKey, tempFac};
-					hTable[tempKey] = tempPair;
+			
+					tempPair = {tempStr, tempFac};
+					// hTable[hKey] = (tempPair);
+					hTable[hKey] = tempPair;
 					fileOrder.push_back(tempFac);
 					++numPairs;
 				}
@@ -265,10 +270,11 @@ void HashTable::StoreFacility(ifstream& facFile){
 			}
 			else if(lineCount == 1){					//if this is the first line fully searched, then enter the first facility into the hash table
 			
-				tempPair = {hKey, tempFac};
-				hTable[tempKey] = tempPair;
+				tempPair = {tempStr, tempFac};
+				hTable[hKey] = tempPair;
 				fileOrder.push_back(tempFac);
 				++numPairs;
+				
 			}
 			
 		}
@@ -324,7 +330,7 @@ void HashTable::Print(){
 */
 
 void HashTable::SearchByID(string facID){
-
+	
 	int hKey = Hash(facID);
 	int i;
 	int fCheck = 0;
@@ -332,7 +338,7 @@ void HashTable::SearchByID(string facID){
 	
 	tempPair = hTable[hKey];
 	
-	if(facID == tempPair.fac.GetID()){
+	if(facID == tempPair.facIDK){
 		
 		cout << endl;
 		cout << "Facility with ID " << facID << " found." << endl;
@@ -348,38 +354,31 @@ void HashTable::SearchByID(string facID){
 		
 	}
 	else{
-	
+		
 		for(i = 0; i < hTable.size(); ++i){
 		
 			tempPair = hTable[hKey];
+		
+			if(facID == tempPair.facIDK){
 			
-			if(hKey == tempPair.key){
-			
-				if(facID == tempPair.fac.GetID()){
-					
-					cout << endl;
-					cout << "Facility with ID " << facID << " found." << endl;
-					cout << "+---------------------------------------------------------------------------------------+" << endl;
-					cout << "| Facility ID |      Facility Name      |    Building Name    |    Facility Category    |" << endl;
-					cout << "|---------------------------------------------------------------------------------------|" << endl;
-					cout << left << "|" << setw(13) << tempPair.fac.GetID() << "|";
-					cout << setw(25) << tempPair.fac.GetFName() << "|";
-					cout << setw(21) << tempPair.fac.GetBName() << "|";
-					cout << setw(25) << tempPair.fac.GetCategory() << "|" << endl;
-					cout << "+---------------------------------------------------------------------------------------+" << endl << endl;
-					++fCheck;
-					break;
-				}
-			}
-			else{
-			
-				continue;
+				cout << endl;
+				cout << "Facility with ID " << facID << " found." << endl;
+				cout << "+---------------------------------------------------------------------------------------+" << endl;
+				cout << "| Facility ID |      Facility Name      |    Building Name    |    Facility Category    |" << endl;
+				cout << "|---------------------------------------------------------------------------------------|" << endl;
+				cout << left << "|" << setw(13) << tempPair.fac.GetID() << "|";
+				cout << setw(25) << tempPair.fac.GetFName() << "|";
+				cout << setw(21) << tempPair.fac.GetBName() << "|";
+				cout << setw(25) << tempPair.fac.GetCategory() << "|" << endl;
+				cout << "+---------------------------------------------------------------------------------------+" << endl << endl;
+				++fCheck;
+				break;
 			}
 			
 			if(hKey >= 241){					//this if-else statement should make hKey 0 when it equals max capacity (although then we'd need to check it against the either buckets)
 				hKey = 0;
 			}
-			else if(hKey < 241){
+			else{
 				++hKey;
 			}
 			
@@ -390,15 +389,14 @@ void HashTable::SearchByID(string facID){
 		
 		cout << endl << "Facility with ID " << facID << " not found." << endl;
 	}
-	
 }
 
 /*
-	The SearchByID(string facID) function uses a valid user-inputted facility ID, hashes it
-	using the the hash function, and checks that hash against the other hash keys in the hash table.
-	When the program finds a matching hash key, it checks the facility ID of that facility to make
-	sure its the correct facility. If the facility matches, it outputs a found message and the information
-	regarding the facility.
+	The SearchByID(string facID) function uses a valid user-inputted facility ID, hashes it using the
+	the hash function, and checks that hash against the other hash keys in the hash table. When
+	the program finds a matching hash key, it checks the facility ID of that facility to make
+	sure its the correct facility. If the facility matches, it outputs a found message and 
+	the information regarding the facility.
 	
 	If the facility ID doesn't match, the code knows this is a collision and tries to find where 
 	the collided facility is now. When it finds the facility, it outputs a found message and 
@@ -461,8 +459,8 @@ void HashTable::SearchByName(string facName){
 	
 	if(numMats == 0){
 		
-		cout << "No matches found for a facility with name " << facNameCopy << "." << endl;
-		cout << "Double check that you spelled the facility name correctly and try again." << endl << endl;
+		cout << "No matches found for any facilities with name " << facNameCopy << "." << endl;
+		cout << "Double check that you spelled the facility name correctly and try again." << endl;
 	}
 	else{
 		
@@ -532,8 +530,8 @@ void HashTable::SearchByCategory(string facCat){
 	
 	if(numMats == 0){
 		
-		cout << "No matches found for a facility in category " << facCatCopy << "." << endl;
-		cout << "Double check that you spelled the facility category correctly and try again." << endl << endl;
+		cout << "No matches found for any facilities in category " << facCatCopy << "." << endl;
+		cout << "Double check that you spelled the facility category correctly and try again." << endl;
 	}
 	else{
 		
@@ -554,7 +552,7 @@ void HashTable::PrintCategoryReport(){
 	struct Category {
 		
 		string categoryName;
-		int total;
+		int total = 0;
 	};
 	
 	vector<Category> categories;
@@ -602,6 +600,7 @@ void HashTable::PrintCategoryReport(){
 		
 	}
 	
+	
 	cout << endl << "          <<< Facility Category Report >>>           " << endl;
 	cout << "+---------------------------------------------------+" << endl;
 	cout << "|         Category         |  Count  |  Percentage  |" << endl;
@@ -632,8 +631,6 @@ void HashTable::PrintCategoryReport(){
 	along with how many accepted facilities are in that category and what percentage of the accepted facilities categories this
 	specific category makes up.
 */
-	
-}
 
 void HashTable::SetnumBuckets(int numBucketsX){
 	numBuckets = numBucketsX;
@@ -666,3 +663,4 @@ void HashTable::SetnumPairs(int numPairsX){
 int HashTable::GetnumPairs() const{
 	return numPairs;
 }
+
