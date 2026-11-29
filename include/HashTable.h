@@ -50,8 +50,8 @@ class HashTable{
 	private:
 		struct key_Fac{
 	
-			int key;
-			Facility fac;
+			string facIDK = "0000";		//facility ID (key) K stands for key
+			Facility fac;				//facility variable type from Facility.h (able to hold all the facility information)
 			
 		};
 		
