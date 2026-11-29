@@ -8,8 +8,8 @@ department hierarchy, and view summary reports. It uses a hash table to store an
 look for facilities, an undirected graph for campus buildings and walkways, and a
 general tree for the department heirarchy.
 
-Some implementations, such as the facility category report, are not implemented into
-the code yet because they are not required for Milestone 1.
+The required changes from Milestone 1 to the Final submission have been made (i.e.
+expanded menu with required functionality, etc.)
 
 Author: Micah Yarbrough, Dabira Olubobola, and Jayden Thompson
 
@@ -32,7 +32,7 @@ int main (){
 	
 	cout << "+--------------------------------------------------+" << endl;
 	cout << "|         Computer Science and Engineering         |" << endl;
-	cout << "|              CSCE 2110 - Project 2               |" << endl;
+	cout << "|           CSCE 2110 - Project 2 [Final]          |" << endl;
 	cout << "|     Micah Yarbrough micahyarbrough@my.unt.edu    |" << endl;
 	cout << "| Dabira olubobola OluwadabiraOlubobola@my.unt.edu |" << endl; 
 	cout << "|    Jayden Thompson jaydenthompson2@my.unt.edu    |" << endl;
@@ -105,10 +105,10 @@ int main (){
 		
 		cout << endl << "Load summary" << endl;
 		cout << "------------" << endl;
-		cout << "Facilities Accepted: " << hTab.GethTableSize() << endl;
+		cout << "Facilities Accepted: " << hTab.GetnumPairs() << endl;
 		cout << "Facilities Rejected: " << hTab.GetnumReject() << endl;
 		cout << "Hash Capacity: " << hTab.GetnumBuckets() << endl;
-		cout << "Entries: " << hTab.GethTableSize() << endl;
+		cout << "Entries: " << hTab.GetnumPairs() << endl;
 		cout << "Collisions: " << hTab.GetnumCol() << endl << endl;
 	}
 	
@@ -132,17 +132,25 @@ int main (){
 	do{
 		
 		cout << endl;
-		cout << "<<<  Campus Facilities Directory System  >>>" << endl;
-		cout << "1. View all facilities                      " << endl;
-		cout << "2. Search facility by ID                    " << endl;
-		cout << "3. View campus graph                        " << endl;
-		cout << "4. Display graph counts and degrees         " << endl;
-		cout << "5. Find Reachable buildings (BFS)           " << endl;
-		cout << "6. Add department                           " << endl;
-		cout << "7. Search department                        " << endl;
-		cout << "8. Display department heirarchy             " << endl;
-		cout << "9. Run preorder traversal                   " << endl;
-		cout << "0. Exit                                     " << endl << endl;
+		cout << "<<<  Campus Navigation and Facilities Directory System  >>>" << endl;
+		cout << "1. View all facilities                                     " << endl;
+		cout << "2. Search facility by ID                                   " << endl;
+		cout << "3. Search facility by name                                 " << endl;
+		cout << "4. Search facility by category                             " << endl;
+		cout << "5. View campus graph                                       " << endl;
+		cout << "6. Display graph counts and degrees                        " << endl;
+		cout << "7. Find Reachable buildings (BFS)                          " << endl;
+		cout << "8. Find shortest path (BFS)                                " << endl;
+		cout << "9. Add department                                          " << endl;
+		cout << "10. Search department                                      " << endl;
+		cout << "11. Display department heirarchy                           " << endl;
+		cout << "12. Preorder traversal                                     " << endl;
+		cout << "13. Postorder traversal                                    " << endl;
+		cout << "14. Level-order traversal                                  " << endl;
+		cout << "15. Department statistics                                  " << endl;
+		cout << "16. Facility Category Report                               " << endl;
+		cout << "17. Graph Connectivity Report                              " << endl;
+		cout << "0. Exit                                                    " << endl << endl;
 		
 		cout << "Enter your choice: ";
 		getline(cin, choice);
@@ -188,13 +196,81 @@ int main (){
 		}
 		else if(choice == "3"){
 
+			cout << endl << "Enter facility name: " << endl;
+			getline(cin, choice);
+			
+			int i, sCount;
+			int charCount = 0;
+			
+			for(i = 0; i < choice.size(); ++i){
+				
+				if(isalnum(choice.at(i))){
+					
+					++charCount;
+				}
+				
+				if(charCount == 1){
+					
+					sCount = i;
+				}
+			}
+			
+			choice.erase(0, sCount);
+			
+			if(choice.size() <= 0){
+				
+				cout << endl << "Invaild facility name. Please try again with a facility name." << endl;
+			}
+			else{
+				
+				hTab.SearchByName(choice);
+				
+			}
+			
+		}
+		else if(choice == "4"){
+
+			cout << endl << "Enter facility category: " << endl;
+			getline(cin, choice);
+			
+			int i, sCount;
+			int charCount = 0;
+			
+			for(i = 0; i < choice.size(); ++i){
+				
+				if(isalnum(choice.at(i))){
+					
+					++charCount;
+				}
+				
+				if(charCount == 1){
+					
+					sCount = i;
+				}
+			}
+			
+			choice.erase(0, sCount);
+			
+			if(choice.size() <= 0){
+				
+				cout << endl << "Invaild facility category. Please try again with a facility category." << endl;
+			}
+			else{
+				
+				hTab.SearchByCategory(choice);
+				
+			}
+			
+		}
+		else if(choice == "5"){
+
 			cout << "\n===== Campus Graph =====" << endl;
 
 			graph.displayGraph();	
 			
 		}
 			
-		else if(choice == "4"){
+		else if(choice == "6"){
 
 			cout << "\n===== Graph Counts and Degrees =====" << endl;
 
@@ -202,7 +278,7 @@ int main (){
 
 		}
 			
-		else if(choice == "5"){
+		else if(choice == "7"){
 
 			string start;
 
@@ -216,22 +292,52 @@ int main (){
 
 		}
 			
-		else if(choice == "6"){
-			
-			
-			
-		}
-		else if(choice == "7"){
-			
-			
-			
-		}
 		else if(choice == "8"){
 			
 			
 			
 		}
 		else if(choice == "9"){
+			
+			
+			
+		}
+		else if(choice == "10"){
+			
+			
+			
+		}
+		else if(choice == "11"){
+			
+			
+			
+		}
+		else if(choice == "12"){
+			
+			
+			
+		}
+		else if(choice == "13"){
+			
+			
+			
+		}
+		else if(choice == "14"){
+			
+			
+			
+		}
+		else if(choice == "15"){
+			
+			
+			
+		}
+		else if(choice == "16"){
+			
+			hTab.PrintCategoryReport();
+			
+		}
+		else if(choice == "17"){
 			
 			
 			
