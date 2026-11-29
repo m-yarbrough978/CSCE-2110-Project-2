@@ -284,7 +284,6 @@ int main (){
 
 			cout << "\Enter starting building: ";
 
-			cin.ignore();
 			getline(cin, start);
 
 			BFSResult result = breadthFirstSearch(graph, start);
