@@ -21,7 +21,7 @@ struct BFSResult {
 struct PathResult {
     bool found = false;
     vector<string> path;
-    int connections = -1;
+    int connections = 0;
 };
 
 // BFS functions.
