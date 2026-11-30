@@ -85,7 +85,7 @@ PathResult shortestPath(CampusGraph& graph, string start, string destination) {
     //Handle same starting and destination building
     if(startIndex == endIndex) {
         result.found = true;
-        result.path.push_back(graph.buildings[startIndex].name;
+        result.path.push_back(graph.buildings[startIndex].name);
         result.connections = 0;
 
         return result;
