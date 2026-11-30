@@ -21,24 +21,49 @@ change the specific .open("") line in main.cpp to the name of the file
 you want to test.
 4. Make sure that PowerShell is currently in the folder where the source
 and header files are
-5. Type this line into PowerShell :
+5. **Type this line into PowerShell :
 
 	g++ main.cpp HashTable.h HashTable.cpp Facility.h Facility.cpp BFS.h BFS.cpp DepartmentMenu.cpp DepartmentMenu.h CampusGraph.h CampusGraph.cpp DepartmentTree.h DepartmentTree.cpp DepartmentNode.h StringUtils.h StringUtils.cpp -o CampNav+FacDir.exe
 
 6. Run the executable file by typing it ".\CampNav+FacDir.exe" into PowerShell
 
-Layout
+**If the 4 data files that are opened are changed for testing, make sure to
+compile the code using the same line, EXCEPT the -o CampNav+FacDir.exe at
+the end. The program will not compile if you change something in the code
+and try to compile it again with the -o ... at the end because it might
+think it remembers an old version of the code.
+
+Directory Layout
 
 The program contains 8 header files and 9 source files. The source file, "main.cpp",
 contains the menu, and the menu options (and the #include"***.h" statements) connect
 it to the header files and other source files. The functions for each class are defined
-in the header files and implemented in their respective source files. main.cpp also loads
-the .txt in the specified order and prints lines that state whether or not the files
-loaded properly and/or rejected any lines. The ZIP file and GitHub also include the
-following required .txt files: README, design_document, test_results, and
-CONTRIBUTIONS. It also contains an appropriate .gitignore file and all four original
-data files.
+in the header files (in the include folder) and implemented in their respective source
+files (in the src folder). main.cpp also loads the .txt in the specified order and prints
+lines that state whether or not the files loaded properly and/or rejected any lines.
+The ZIP file and GitHub also include the following required .txt files: README,
+design_document, test_results, and CONTRIBUTIONS. It also contains an appropriate .gitignore
+file and all four original data files (in the data folder). The testdata folder holds the
+files used to test specific parts of the program.
 
 Data-Directory Argument
+
+Module Overview
+
+
+Hash Function
+
+key = (ACSII(facID[0]) + ACSII(facID[1]) + ACSII(facID[2]) + ACSII(facID[3])) % numBuckets
+
+where facID is the string passed to the hash function and numBuckets = 241
+
+Collision Strategy
+
+The code uses linear probing to identify collisions. I chose to use linear probing because
+I understand it better than Separate Chaining, so I felt it was the best for our program.
+Separate Chaining also requires more memory than Linear Probing (since it uses a linked list),
+and we're already using memory with the tree and undirected graph.
+
+Graph Representation
 
 
