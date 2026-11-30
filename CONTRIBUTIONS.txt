@@ -1,4 +1,4 @@
-Contributions
+flContributions
 
 Team Member: Micah Yarbrough
 
@@ -61,7 +61,7 @@ Team Member: Dabira Olubobola
 
 module Owned- 6.6 
 module 6.6 
-
+reflection: I developed a general tree for the department, covering the loading and verification of files, as well as add and search functionality; in addition, I provided all the traversals, and calculated the department's statistics. I looked at [teammate]'s [module, e.g. HashTable] in order to verify [what you looked at in their work, e.g. the fact that IDs were uppercased prior to hashing]. One error that I identified and corrected was [bug, e.g. accepting a record like "Art|" or "A|B|", and then resolving the error by ensuring that empty trailing fields were kept after splitting so the field-count and the empty-field validation would be rejected]. What this error taught me was [one takeaway from the bug]. 
 
 
 Shared Work Contributions-  
