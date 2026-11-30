@@ -1,10 +1,11 @@
-Contributions
+flContributions
 
 Team Member: Micah Yarbrough
 
 Modules Owned-
-	
 
+6.1(LOAD-1 and LOAD-2 through 5 based on facilities.txt)
+6.2, 6.3, 6.7(RPT-1), 6.8, 10.2, 10.4(menu)
 
 Shared Work Contributions-
 
@@ -12,24 +13,70 @@ Created GitHub repository
 
 Created main.cpp, the required data files, README.txt, and CONTRIBUTIONS.txt and added them to the repository
 
+Created test_results.txt and added it to GitHub with the first test
 
-Team Member:
+Updated main.cpp to implement menu option 1 and 2 and improved the menu's error handling
+
+Wrote the purpose and author comment for main.cpp and added it to Micah_branch in GitHub
+
+Updated the menu in main to include the full menu (1 - 17)
+
+Updated 3 of the 4 sections in README.txt (Purpose, Build/Run Commands, and Layout)
+
+Reflection-
+
+	I was tasked with building the facility hash table and anything regarding the facilities, like 
+menu options 1-4 and the Facility class (and test files and results related to facilities). I also built
+main.cpp, with its error handling, and updated it for the final submission. I reviewed and tested everything
+that I built, including the menu, menu options 1-4, and the header and source code files for Facility and
+HashTable. One bug that I found and fixed was that in HashTable.cpp's storeFacility() function, I had made
+the third conditional statement in final check to add an accepted facility (line 177 - else if((tempStr.at(0) ...)))
+incorrect by checking the second character (c2) in tempStr twice and the third one (c3) once. This resulted
+in facility IDs like 'f00f' or 'F18t' to be accepted and put into the hash table and the fileOrder vector.
+
+Code Review-
+
+		I am reviewing Jayden Thompson's pull request from Nov 8, 2026.
+
+Overall, the code from this pull request was great! It implements a campus graph well and makes the necessary
+changes to main.cpp to allow the graph to be filled from main.cpp. It also updates CONTRIBUTIONS.txt. However,
+the header files were put into the source code folder, which is partially my fault because I hadn't created the
+include folder in the GitHub yet.
+
+
+Team Member: Jayden Thompson
 
 Modules Owned-
+
+Module 6.4
+Module 6.5
+Module 10.3
 	
-
-
 Shared Work Contributions-
 
+main.cpp components and linking between files
+
+updated menu options within main.cpp (6-8)
+
+merged BFS.cpp/.h and CampusGraph.cpp/.h to main branch from jayden branch
+
+helped update the module overview (BFS and CampusGraph) and graph representation in README.txt
+
+Reflection- 
+I worked on implementing the campus graph using an adjacency list to represent buildings and their connections. I also worked 
+on displaying graph statistics, including the number of buildings, connections, and each building's degree. I also implemented 
+BFS to find reachable buildings and determine the shortest path between two locations. This involved using a queue, tracking 
+visited buildings, and calculating distances. One challenge was making sure the graph, BFS, and shortest path functions worked 
+together correctly. 
 
 
+Team Member: Dabira Olubobola 
 
-Team Member:
-
-Modules Owned-
-	
-
-
-Shared Work Contributions-
+module Owned- 6.6 
+module 6.6 
+reflection: I developed a general tree for the department, covering the loading and verification of files, as well as add and search functionality; in addition, I provided all the traversals, and calculated the department's statistics. I looked at [teammate]'s [module, e.g. HashTable] in order to verify [what you looked at in their work, e.g. the fact that IDs were uppercased prior to hashing]. One error that I identified and corrected was [bug, e.g. accepting a record like "Art|" or "A|B|", and then resolving the error by ensuring that empty trailing fields were kept after splitting so the field-count and the empty-field validation would be rejected]. What this error taught me was [one takeaway from the bug]. 
 
 
+Shared Work Contributions-  
+Wiring the department options into the main.cpp menu
+Valgrind memory check of the tree module
