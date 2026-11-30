@@ -1,11 +1,11 @@
 // DepartmentNode.h
-// Purpose: Defines one node of the general (n-ary) department tree.
-//          Each node stores a department name, a pointer to its parent,
-//          and any number of children kept in insertion order.
+// Purpose: One node of the department general tree. A node stores a
+//          department name, a pointer to its parent, its depth, and any
+//          number of children (in insertion order).
 // Author:  Dabira Olubobola (Member C)
 
-#ifndef DEPARTMENT_NODE_H
-#define DEPARTMENT_NODE_H
+#ifndef DEPARTMENTNODE_H
+#define DEPARTMENTNODE_H
 
 #include <string>
 #include <vector>
@@ -13,11 +13,13 @@
 struct DepartmentNode {
     std::string name;                       // spelling from the first accepted record
     DepartmentNode* parent;                 // nullptr for the root
-    std::vector<DepartmentNode*> children;  // siblings in insertion order
+    int depth;                              // edges from the root (root = 0)
+    std::vector<DepartmentNode*> children;  // siblings kept in insertion order
 
-    // Creates a node with the given name and parent (no children yet).
-    DepartmentNode(const std::string& n, DepartmentNode* p)
-        : name(n), parent(p) {}
+    // Creates a node with the given name, parent, and depth.
+    DepartmentNode(const std::string& n, DepartmentNode* p, int d)
+        : name(n), parent(p), depth(d) {}
 };
 
 #endif
+
