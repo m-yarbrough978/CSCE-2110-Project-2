@@ -6,21 +6,34 @@ key = (ACSII(facID[0]) + ACSII(facID[1]) + ACSII(facID[2]) + ACSII(facID[3])) % 
 
 where facID is the string passed to the hash function and numBuckets = 241
 
+The Hash function takes a string of size 4 as input and runs it through the hash equation
+above. The equation calculates and adds all four ASCII values of the characters and then
+mods (%) that value by the number of buckets in the hash table, 241. It then returns this
+number, which is used to place a key - facility pair in that bucket.
+
 Collision Strategy - Linear Probing
 
 The code uses linear probing to identify collisions. I chose to use linear probing because
 I understand it better than Separate Chaining, so I felt it was the best for our program.
 Separate Chaining also requires more memory than Linear Probing (since it uses a linked list),
-and were already using memory with the tree and undirected graph.
+and we're already using memory with the tree and undirected graph.
 
 Collision Counting Definition
 
 The program counts a collision whenever it tries to put a key - facility pair into a filled
 bucket. This means that every time the program performs the Linear Probing collision handling, if
-there is already a facility in the very next bucket, another collision is counted. Individual elements
-in the hash table also have personal collision counts, which are used when searching by a user-inputted
-facility ID.
+there is already a facility in the very next bucket, another collision is counted.
 
 Capacity
 
 The hash table capacity is the same as the number of buckets, 241.
+
+Full Table Behavior
+
+Buckets are filled by finding accepted facilities from facilities.txt and hashing their facility
+IDs with the hash function. The number outputted by the hash function determines which bucket the
+key - facility pair is placed in. All the empty buckets technically have predetermined values, with
+the struct key_Fac holding a string variable, facIDK, that is initially "0000" (which gets overwritten
+when an accepted facility is found) and a Facility variable, fac, that initially holds the information
+in defined in the Facility classes default constructor (and then overwritten once an accepted facility
+is found).
