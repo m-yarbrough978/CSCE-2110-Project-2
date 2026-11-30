@@ -1,0 +1,33 @@
+# FacilityID|FacilityName|BuildingName|Category
+F001|Main Reading Room|Library|Library
+F002|Tutoring Center|Library|Tutoring Center
+F003|Student Services Office|Student Union|Student Services Office
+F004|Computer Lab A|Science Building|Computer Lab
+F005|Room 101|Engineering Building|Classroom
+F006|Computer Lab B|Engineering Building|Computer Lab
+F007|Room 101|Business Building|Classroom
+F008|Fitness Center|Gym|Recreation
+F009|Room 205|Science Building|Classroom
+F010|Research Help Desk|Library|Library
+
+F100|Main Reading Room|Library|Library
+F020|Tutoring Center|Library|Tutoring Center
+F030|Student Services Office|Student Union|Student Services Office
+F040|Computer Lab A|Science Building|Computer Lab
+F050|Room 101|Engineering Building|Classroom
+F060|Computer Lab B|Engineering Building|Computer Lab
+F070|Room 101|Business Building|Classroom
+F080|Fitness Center|Gym|Recreation
+F090|Room 205|Science Building|Classroom
+F110|Research Help Desk|Library|Library
+
+F001|Main Reading Room|Library|Library
+F200|Tutoring Center|Library|Tutoring Center
+F300|Student Services Office|Student Union|Student Services Office
+F400|Computer Lab A|Science Building|Computer Lab
+F500|Room 101|Engineering Building|Classroom
+F600|Computer Lab B|Engineering Building|Computer Lab
+F700|Room 101|Business Building|Classroom
+F800|Fitness Center|Gym|Recreation
+F900|Room 205|Science Building|Classroom
+F010|Research Help Desk|Library|Library
