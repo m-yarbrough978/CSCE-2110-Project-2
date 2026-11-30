@@ -23,7 +23,8 @@ Author: Micah Yarbrough, Dabira Olubobola, and Jayden Thompson
 #include "Facility.h"
 #include "CampusGraph.h"
 #include "BFS.h"
-
+#include "DepartmentTree.h"
+#include "DepartmentMenu.h" 
 using namespace std; 
 
 int main (){
@@ -111,20 +112,8 @@ int main (){
 		cout << "Entries: " << hTab.GetnumPairs() << endl;
 		cout << "Collisions: " << hTab.GetnumCol() << endl << endl;
 	}
-	
-	ifstream depFile;
-	depFile.open("departments.txt");
-	
-	if(depFile.fail()){
-		
-		cout << "Error opening departments.txt." << endl;		//add a more meaningful message?
-		
-	}
-	else{
-		
-		cout << "departments.txt loaded successfully." << endl;
-		
-		//add load summary
+		DepartmentTree departments;		//creates the department tree
+	departments.loadFromFile("departments.txt", "departments.txt");	//prints warnings, missing-file error, and load summary 
 	}
 	
 	string choice;
@@ -295,40 +284,39 @@ int main (){
 			
 			
 			
-		}
 		else if(choice == "9"){
 			
-			
+			menuAddDepartment(departments);
 			
 		}
 		else if(choice == "10"){
 			
-			
+			menuSearchDepartment(departments);
 			
 		}
 		else if(choice == "11"){
 			
-			
+			menuDisplayHierarchy(departments);
 			
 		}
 		else if(choice == "12"){
 			
-			
+			menuPreorder(departments);
 			
 		}
 		else if(choice == "13"){
 			
-			
+			menuPostorder(departments);
 			
 		}
 		else if(choice == "14"){
 			
-			
+			menuLevelOrder(departments);
 			
 		}
 		else if(choice == "15"){
 			
-			
+			menuDepartmentStatistics(departments);
 			
 		}
 		else if(choice == "16"){
