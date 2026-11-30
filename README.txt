@@ -51,6 +51,12 @@ Data-Directory Argument
 
 Module Overview
 
+- CampusGraph: Stores all the campus buildings and the connections between them. This allows the
+program to add buildings, connect buildings, search for buildings, and display information about 
+the campus layout.
+- BFS: BFS is used to travel through the campus graph. It can show the order in which buildings
+are visited, how far they are from the starting building, and which buildings can be reached.
+It can also find the shortest path between two buildings.
 
 Hash Function
 
@@ -67,4 +73,13 @@ and we're already using memory with the tree and undirected graph.
 
 Graph Representation
 
-
+The campus graph uses an adjacency list to store buildings and their connections. Each building is
+stored in a vector and contains its name along with a list of the other buildings it is connected to. 
+The connections are undirected, meaning if Building A is connected to Building B, Building B is also connected 
+to Building A. The program also prevents duplicate connections and doesn't allow buildings to connect to 
+themselves. The graph can display all buildings and their connections, count the total number of buildings 
+and connections, and find isolated buildings or separate connected groups. The program uses BFS to explore 
+the graph. It uses a queue to keep track of which building to visit next and records the distance from the 
+starting building. BFS is also used to find the shortest path between two buildings. The program keeps track
+of each building's previous building so it can put the shortest path together and display the total 
+number of connections.
