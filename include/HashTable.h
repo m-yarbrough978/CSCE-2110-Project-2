@@ -39,6 +39,8 @@ class HashTable{
 		int GetnumCol() const;					//Accessor for total number of collisions
 		void SetnumReject(int numRejectX);		//Mutator for total number of rejected facilities (technically not used)
 		int GetnumReject() const; 				//Accessor for total number of rejected facilities
+		void SetnumPairs(int numPairsX);		//Mutator for total number of occupied buckets (technically not used)
+		int GetnumPairs() const;				//Accessor for total number of occupied buckets
 		
 	
 	
