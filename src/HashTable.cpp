@@ -70,210 +70,213 @@ void HashTable::StoreFacility(ifstream& facFile){
 		countB = 0;
 		countC = 0;
 		
-		for(i = 0; i < 100; ++i){
+		if(strlen(line) != 0){
+		
+			for(i = 0; i < 100; ++i){
 			
-			++count;
+				++count;
 			
-			if(line[i] == '|'){
+				if(line[i] == '|'){
 				
-				++barCount;
+					++barCount;
 				
-				if(barCount == 1){
+					if(barCount == 1){
 					
-					countA = count;
-				}
-				else if(barCount == 2){
+						countA = count;
+					}
+					else if(barCount == 2){
 					
-					countB = count;
-				}
-				else if(barCount == 3){
+						countB = count;
+					}
+					else if(barCount == 3){
 
-					countC = count;
+						countC = count;
+					}
 				}
-			}
-			else if(line[i] != '|'){
+				else if(line[i] != '|'){
 				
-				continue;
-			}
-			
-		}
-		
-		tempStr = line;
-		tempStr.erase(countA - 1);
-		tempStr.at(0) = toupper(tempStr.at(0));		//capitilizes the f in the facility ID beofre hashing or putting it into tempFac
-		tempFac.SetID(tempStr);
-		
-		/*
-			Ensures that the facility ID has no whitespace and is uppercase normalized
-		*/
-		
-		tempStr = line;
-		tempStr.erase(0, countA);
-		countA = countB - countA - 1;
-		tempStr.erase(countA);
-		tempFac.SetFName(tempStr);
-		
-		/*
-			Ensures that the facility name has no whitespace for any length of facility name
-		*/
-		
-		tempStr = line;
-		tempStr.erase(0, countB);
-		countB = countC - countB - 1;
-		tempStr.erase(countB);
-		tempFac.SetBName(tempStr);
-		
-		/*
-			Ensures that the building name has no whitespace for any length of building name
-		*/
-		
-		tempStr = line;
-		tempStr.erase(0, countC);
-		tempFac.SetCategory(tempStr);
-		
-		/*
-			Ensures that the facility category has no whitespace for any length of facility category (unless it has comments after the line, which needs to be fixed)
-		*/
-		
-		tempStr = tempFac.GetID();
-		
-		int dupeID = 0;
-		char c2, c3, c4;
-		
-		if(tempStr.size() == 4){
-			
-			c2 = static_cast<char>(tempStr.at(1));
-			c3 = static_cast<char>(tempStr.at(2));
-			c4 = static_cast<char>(tempStr.at(3));
-		
-			for(i = 0; i < hTable.size(); ++i){				//this for-loop checks if any of the elements in the hash table have the same facility ID as the new facility that we want to add
-			
-				tempPair = hTable[i];
-			
-				if(tempStr == tempPair.facIDK){
-					++dupeID;
-					break;
-				}
-				else{
 					continue;
 				}
+				
 			}
-		}
 		
-		if(tempStr.size() > 4){
+			tempStr = line;
+			tempStr.erase(countA - 1);
+			tempStr.at(0) = toupper(tempStr.at(0));		//capitilizes the f in the facility ID beofre hashing or putting it into tempFac
+			tempFac.SetID(tempStr);
+		
+			/*
+				Ensures that the facility ID has no whitespace and is uppercase normalized
+			*/
+		
+			tempStr = line;
+			tempStr.erase(0, countA);
+			countA = countB - countA - 1;
+			tempStr.erase(countA);
+			tempFac.SetFName(tempStr);
+		
+			/*
+				Ensures that the facility name has no whitespace for any length of facility name
+			*/
+		
+			tempStr = line;
+			tempStr.erase(0, countB);
+			countB = countC - countB - 1;
+			tempStr.erase(countB);
+			tempFac.SetBName(tempStr);
+		
+			/*
+				Ensures that the building name has no whitespace for any length of building name
+			*/
+		
+			tempStr = line;
+			tempStr.erase(0, countC);
+			tempFac.SetCategory(tempStr);
+		
+			/*
+				Ensures that the facility category has no whitespace for any length of facility category (unless it has comments after the line, which needs to be fixed)
+			*/
+		
+			tempStr = tempFac.GetID();
+		
+			int dupeID = 0;
+			char c2, c3, c4;
+		
+			if(tempStr.size() == 4){
 			
-			++numReject;
-			cout << "WARNING! Line " << lineCount << " in facilties.txt has been rejected because its facility ID is too long." << endl;
-			continue;
+				c2 = static_cast<char>(tempStr.at(1));
+				c3 = static_cast<char>(tempStr.at(2));
+				c4 = static_cast<char>(tempStr.at(3));
+		
+				for(i = 0; i < hTable.size(); ++i){				//this for-loop checks if any of the elements in the hash table have the same facility ID as the new facility that we want to add
 			
-			//the coditions allow the code to reject any line that has an invalid key and an empty facility name or category
-		}
-		else if(tempStr.size() < 4){
+					tempPair = hTable[i];
 			
-			++numReject;
-			cout << "WARNING! Line " << lineCount << " in facilties.txt has been rejected because its facility ID is too short." << endl;
-			continue;
-		}
-		else if((tempStr.at(0) != 'F') || (isdigit(c2) == 0) || (isdigit(c3) == 0) || (isdigit(c4) == 0)){
-			
-			++numReject;
-			cout << "WARNING! Line " << lineCount << " in facilties.txt has been rejected because its facility ID contains invaild characters." << endl;
-			continue;
-		}
-		else if(tempFac.GetFName().size() < 2){
-			
-			++numReject;
-			cout << "WARNING! Line " << lineCount << " in facilties.txt has been rejected because its facility name is too short or isn't given." << endl;
-			continue;
-			
-		}
-		else if(tempFac.GetCategory().size() < 2){
-			
-			++numReject;
-			cout << "WARNING! Line " << lineCount << " in facilties.txt has been rejected because its facility category is too short or isn't given." << endl;
-			continue;
-			
-		}
-		else if((dupeID == 1)){		//this condition allows the code to reject a facility in facilites.txt with a duplicate ID
-			
-			++numReject;
-			cout << "WARNING! Line " << lineCount << " in facilties.txt has been rejected because its facility ID is already in use." << endl;
-			continue;
-		}
-		else{
-			
-			hKey = Hash(tempStr);
-			
-			if(lineCount > 1){									//this conditional statement checks if the program is currently on line 1
-			
-				int dupe = 0;									//dupe is used to tell if a facility has been seen already.
-				int tempKey = hKey;								//copy of hKey to preserve hKey's value
-				int tempKey2;
-			
-				for(i = 0; i < hTable.size(); ++i){
-				
-					tempPair = hTable[tempKey];
-					tempKey2 = Hash(tempPair.facIDK);
-				
-					if(tempKey == tempKey2){				//this for-loop implements a rough linear probing collision handling strategy
-					
-						cout << tempStr << endl;
-					
-						for(j = 0; j < hTable.size(); ++j){
-						
-							tempPair = hTable[tempKey];
-							tempKey2 = Hash(tempPair.facIDK);
-							
-							if(tempKey == tempKey2){
-								
-								++numCol;
-							}
-							else{
-								
-								break;
-							}
-							
-							
-							if(tempKey >= 241){					//this if-else statement should make hKey 0 when it equals max capacity (although then we'd need to check it against the either buckets)
-								tempKey = 0;
-							}
-							else if(tempKey < 241){
-								++tempKey;
-							}
-							
-						}
-						
-						tempPair = {tempStr, tempFac};
-						hTable[tempKey] = tempPair;
-						fileOrder.push_back(tempFac);
-						++dupe;
-						++numPairs;
+					if(tempStr == tempPair.facIDK){
+						++dupeID;
 						break;
 					}
 					else{
-						
 						continue;
+					}
+				}
+			}
+		
+			if(tempStr.size() > 4){
+			
+				++numReject;
+				cout << "WARNING! Line " << lineCount << " in facilties.txt has been rejected because its facility ID is too long." << endl;
+				continue;
+			
+				//the coditions allow the code to reject any line that has an invalid key and an empty facility name or category
+			}
+			else if(tempStr.size() < 4){
+			
+				++numReject;
+				cout << "WARNING! Line " << lineCount << " in facilties.txt has been rejected because its facility ID is too short." << endl;
+				continue;
+			}
+			else if((tempStr.at(0) != 'F') || (isdigit(c2) == 0) || (isdigit(c3) == 0) || (isdigit(c4) == 0)){
+			
+				++numReject;
+				cout << "WARNING! Line " << lineCount << " in facilties.txt has been rejected because its facility ID contains invaild characters." << endl;
+				continue;
+			}
+			else if(tempFac.GetFName().size() < 2){
+			
+				++numReject;
+				cout << "WARNING! Line " << lineCount << " in facilties.txt has been rejected because its facility name is too short or isn't given." << endl;
+				continue;
+				
+			}
+			else if(tempFac.GetCategory().size() < 2){
+			
+				++numReject;
+				cout << "WARNING! Line " << lineCount << " in facilties.txt has been rejected because its facility category is too short or isn't given." << endl;
+				continue;
+				
+			}
+			else if((dupeID == 1)){		//this condition allows the code to reject a facility in facilites.txt with a duplicate ID
+			
+				++numReject;
+				cout << "WARNING! Line " << lineCount << " in facilties.txt has been rejected because its facility ID is already in use." << endl;
+				continue;
+			}
+			else{
+			
+				hKey = Hash(tempStr);
+			
+				if(lineCount > 1){									//this conditional statement checks if the program is currently on line 1
+			
+					int dupe = 0;									//dupe is used to tell if a facility has been seen already.
+					int tempKey = hKey;								//copy of hKey to preserve hKey's value
+					int tempKey2;
+			
+					for(i = 0; i < hTable.size(); ++i){
+				
+						tempPair = hTable[tempKey];
+						tempKey2 = Hash(tempPair.facIDK);
+				
+						if(tempKey == tempKey2){				//this for-loop implements a rough linear probing collision handling strategy
+					
+							for(j = 0; j < hTable.size(); ++j){
+						
+								tempPair = hTable[tempKey];
+								tempKey2 = Hash(tempPair.facIDK);
+							
+								if(tempKey == tempKey2){
+								
+									++numCol;
+								}
+								else{
+								
+									break;
+								}
+							
+							
+								if(tempKey >= 241){					//this if-else statement should make hKey 0 when it equals max capacity (although then we'd need to check it against the either buckets)
+									tempKey = 0;
+								}
+								else if(tempKey < 241){
+									++tempKey;
+								}
+								
+							}
+							
+							
+							tempPair = {tempStr, tempFac};
+							hTable[tempKey] = tempPair;
+							fileOrder.push_back(tempFac);
+							++dupe;
+							++numPairs;
+							break;
+						}
+						else{
+						
+							continue;
+						}
+						
+					}
+				
+			
+					if(dupe == 0){							//if a duplicate facility ID wasn't found, then enter the new facility with tempPair unaffected by collsion handling
+			
+						tempPair = {tempStr, tempFac};
+						// hTable[hKey] = (tempPair);
+						hTable[hKey] = tempPair;
+						fileOrder.push_back(tempFac);
+						++numPairs;
 					}
 					
 				}
-			
-			
-				if(dupe == 0){							//if a duplicate facility ID wasn't found, then enter the new facility with tempPair unaffected by collsion handling
+				else if(lineCount == 1){					//if this is the first line fully searched, then enter the first facility into the hash table
 			
 					tempPair = {tempStr, tempFac};
-					// hTable[hKey] = (tempPair);
 					hTable[hKey] = tempPair;
 					fileOrder.push_back(tempFac);
 					++numPairs;
+					
 				}
-				
-			}
-			else if(lineCount == 1){					//if this is the first line fully searched, then enter the first facility into the hash table
-			
-				tempPair = {tempStr, tempFac};
-				hTable[hKey] = tempPair;
-				fileOrder.push_back(tempFac);
-				++numPairs;
 				
 			}
 			
@@ -298,7 +301,7 @@ void HashTable::Print(){
 	
 	if(fileOrder.empty() == 1){
 		
-		cout << endl << "There no facility records in database." << endl;
+		cout << endl << "There no accepted facility records in database." << endl;
 	}
 	else{
 	
@@ -336,58 +339,70 @@ void HashTable::SearchByID(string facID){
 	int fCheck = 0;
 	key_Fac tempPair;
 	
-	tempPair = hTable[hKey];
-	
-	if(facID == tempPair.facIDK){
+	if(fileOrder.empty() == 1){
 		
-		cout << endl;
-		cout << "Facility with ID " << facID << " found." << endl;
-		cout << "+---------------------------------------------------------------------------------------+" << endl;
-		cout << "| Facility ID |      Facility Name      |    Building Name    |    Facility Category    |" << endl;
-		cout << "|---------------------------------------------------------------------------------------|" << endl;
-		cout << left << "|" << setw(13) << tempPair.fac.GetID() << "|";
-		cout << setw(25) << tempPair.fac.GetFName() << "|";
-		cout << setw(21) << tempPair.fac.GetBName() << "|";
-		cout << setw(25) << tempPair.fac.GetCategory() << "|" << endl;
-		cout << "+---------------------------------------------------------------------------------------+" << endl << endl;
-		++fCheck;
-		
+		cout << endl << "There no accepted facility records in database." << endl;
 	}
 	else{
 		
-		for(i = 0; i < hTable.size(); ++i){
+		tempPair = hTable[hKey];
+	
+		if(facID == tempPair.facIDK){
 		
-			tempPair = hTable[hKey];
-		
-			if(facID == tempPair.facIDK){
-			
-				cout << endl;
-				cout << "Facility with ID " << facID << " found." << endl;
-				cout << "+---------------------------------------------------------------------------------------+" << endl;
-				cout << "| Facility ID |      Facility Name      |    Building Name    |    Facility Category    |" << endl;
-				cout << "|---------------------------------------------------------------------------------------|" << endl;
-				cout << left << "|" << setw(13) << tempPair.fac.GetID() << "|";
-				cout << setw(25) << tempPair.fac.GetFName() << "|";
-				cout << setw(21) << tempPair.fac.GetBName() << "|";
-				cout << setw(25) << tempPair.fac.GetCategory() << "|" << endl;
-				cout << "+---------------------------------------------------------------------------------------+" << endl << endl;
-				++fCheck;
-				break;
-			}
-			
-			if(hKey >= 241){					//this if-else statement should make hKey 0 when it equals max capacity (although then we'd need to check it against the either buckets)
-				hKey = 0;
-			}
-			else{
-				++hKey;
-			}
+			cout << endl;
+			cout << "Facility with ID " << facID << " found." << endl;
+			cout << "+---------------------------------------------------------------------------------------+" << endl;
+			cout << "| Facility ID |      Facility Name      |    Building Name    |    Facility Category    |" << endl;
+			cout << "|---------------------------------------------------------------------------------------|" << endl;
+			cout << left << "|" << setw(13) << tempPair.fac.GetID() << "|";
+			cout << setw(25) << tempPair.fac.GetFName() << "|";
+			cout << setw(21) << tempPair.fac.GetBName() << "|";
+			cout << setw(25) << tempPair.fac.GetCategory() << "|" << endl;
+			cout << "+---------------------------------------------------------------------------------------+" << endl << endl;
+			++fCheck;
 			
 		}
-	}
-	
-	if(fCheck == 0){
+		else{
 		
-		cout << endl << "Facility with ID " << facID << " not found." << endl;
+			for(i = 0; i < hTable.size(); ++i){
+		
+				tempPair = hTable[hKey];
+		
+				if(facID == tempPair.facIDK){
+			
+					cout << endl;
+					cout << "Facility with ID " << facID << " found." << endl;
+					cout << "+---------------------------------------------------------------------------------------+" << endl;
+					cout << "| Facility ID |      Facility Name      |    Building Name    |    Facility Category    |" << endl;
+					cout << "|---------------------------------------------------------------------------------------|" << endl;
+					cout << left << "|" << setw(13) << tempPair.fac.GetID() << "|";
+					cout << setw(25) << tempPair.fac.GetFName() << "|";
+					cout << setw(21) << tempPair.fac.GetBName() << "|";
+					cout << setw(25) << tempPair.fac.GetCategory() << "|" << endl;
+					cout << "+---------------------------------------------------------------------------------------+" << endl << endl;
+					++fCheck;
+					break;
+				}
+				
+				if(tempPair.facIDK == "0000"){		//this if-else statement allows the program to break out of this loop as soon as an empty bucket is found
+					
+					break;
+				}
+			
+				if(hKey >= 241){					//this if-else statement should make hKey 0 when it equals max capacity (although then we'd need to check it against the either buckets)
+					hKey = 0;
+				}
+				else{
+					++hKey;
+				}
+				
+			}
+		}
+	
+		if(fCheck == 0){
+		
+			cout << endl << "Facility with ID " << facID << " not found." << endl;
+		}
 	}
 }
 
@@ -413,58 +428,65 @@ void HashTable::SearchByName(string facName){
 	Facility tempFac;
 	string tempStr;
 	
-	for(i = 0; i < facName.size(); ++i){
+	if(fileOrder.empty() == 1){
 		
-		if(isalpha(facName.at(i))){
-			
-			facName.at(i) = toupper(facName.at(i));
-		}
-	}
-	
-	cout << endl;
-	cout << "+---------------------------------------------------------------------------------------+" << endl;
-	cout << "| Facility ID |      Facility Name      |    Building Name    |    Facility Category    |" << endl;
-	cout << "|---------------------------------------------------------------------------------------|" << endl;
-	
-	for(i = 0; i < fileOrder.size(); ++i){
-		
-		tempFac = fileOrder[i];
-		tempStr = tempFac.GetFName();
-		
-		for(j = 0; j < tempStr.size(); ++j){
-			
-			if(isalpha(tempStr.at(j))){
-				
-				tempStr.at(j) = toupper(tempStr.at(j));
-			}
-		}
-		
-		if(facName == tempStr){
-			
-			cout << left << "|" << setw(13) << tempFac.GetID() << "|";
-			cout << setw(25) << tempFac.GetFName() << "|";
-			cout << setw(21) << tempFac.GetBName() << "|";
-			cout << setw(25) << tempFac.GetCategory() << "|" << endl;
-			++numMats;
-			
-		}
-		else{
-			
-			continue;
-		}
-		
-	}
-	
-	cout << "+---------------------------------------------------------------------------------------+" << endl;
-	
-	if(numMats == 0){
-		
-		cout << "No matches found for any facilities with name " << facNameCopy << "." << endl;
-		cout << "Double check that you spelled the facility name correctly and try again." << endl;
+		cout << endl << "There no accepted facility records in database." << endl;
 	}
 	else{
+	
+		for(i = 0; i < facName.size(); ++i){
 		
-		cout << "Total Matches: " << numMats << endl << endl;
+			if(isalpha(facName.at(i))){
+			
+				facName.at(i) = toupper(facName.at(i));
+			}
+		}
+	
+		cout << endl;
+		cout << "+---------------------------------------------------------------------------------------+" << endl;
+		cout << "| Facility ID |      Facility Name      |    Building Name    |    Facility Category    |" << endl;
+		cout << "|---------------------------------------------------------------------------------------|" << endl;
+	
+		for(i = 0; i < fileOrder.size(); ++i){
+		
+			tempFac = fileOrder[i];
+			tempStr = tempFac.GetFName();
+		
+			for(j = 0; j < tempStr.size(); ++j){
+			
+				if(isalpha(tempStr.at(j))){
+				
+					tempStr.at(j) = toupper(tempStr.at(j));
+				}
+			}
+		
+			if(facName == tempStr){
+			
+				cout << left << "|" << setw(13) << tempFac.GetID() << "|";
+				cout << setw(25) << tempFac.GetFName() << "|";
+				cout << setw(21) << tempFac.GetBName() << "|";
+				cout << setw(25) << tempFac.GetCategory() << "|" << endl;
+				++numMats;
+				
+			}
+			else{
+		
+				continue;
+			}
+			
+		}
+	
+		cout << "+---------------------------------------------------------------------------------------+" << endl;
+	
+		if(numMats == 0){
+		
+			cout << "No matches found for any facilities with name " << facNameCopy << "." << endl;
+			cout << "Double check that you spelled the facility name correctly and try again." << endl;
+		}
+		else{
+		
+			cout << "Total Matches: " << numMats << endl << endl;
+		}
 	}
 	
 }
@@ -484,58 +506,65 @@ void HashTable::SearchByCategory(string facCat){
 	Facility tempFac;
 	string tempStr;
 	
-	for(i = 0; i < facCat.size(); ++i){
+	if(fileOrder.empty() == 1){
 		
-		if(isalpha(facCat.at(i))){
-			
-			facCat.at(i) = toupper(facCat.at(i));
-		}
-	}
-	
-	cout << endl;
-	cout << "+---------------------------------------------------------------------------------------+" << endl;
-	cout << "| Facility ID |      Facility Name      |    Building Name    |    Facility Category    |" << endl;
-	cout << "|---------------------------------------------------------------------------------------|" << endl;
-	
-	for(i = 0; i < fileOrder.size(); ++i){
-		
-		tempFac = fileOrder[i];
-		tempStr = tempFac.GetCategory();
-		
-		for(j = 0; j < tempStr.size(); ++j){
-			
-			if(isalpha(tempStr.at(j))){
-				
-				tempStr.at(j) = toupper(tempStr.at(j));
-			}
-		}
-		
-		if(facCat == tempStr){
-			
-			cout << left << "|" << setw(13) << tempFac.GetID() << "|";
-			cout << setw(25) << tempFac.GetFName() << "|";
-			cout << setw(21) << tempFac.GetBName() << "|";
-			cout << setw(25) << tempFac.GetCategory() << "|" << endl;
-			++numMats;
-			
-		}
-		else{
-			
-			continue;
-		}
-		
-	}
-	
-	cout << "+---------------------------------------------------------------------------------------+" << endl;
-	
-	if(numMats == 0){
-		
-		cout << "No matches found for any facilities in category " << facCatCopy << "." << endl;
-		cout << "Double check that you spelled the facility category correctly and try again." << endl;
+		cout << endl << "There no accepted facility records in database." << endl;
 	}
 	else{
+	
+		for(i = 0; i < facCat.size(); ++i){
 		
-		cout << "Total Matches: " << numMats << endl << endl;
+			if(isalpha(facCat.at(i))){
+			
+				facCat.at(i) = toupper(facCat.at(i));
+			}
+		}
+	
+		cout << endl;
+		cout << "+---------------------------------------------------------------------------------------+" << endl;
+		cout << "| Facility ID |      Facility Name      |    Building Name    |    Facility Category    |" << endl;
+		cout << "|---------------------------------------------------------------------------------------|" << endl;
+	
+		for(i = 0; i < fileOrder.size(); ++i){
+		
+			tempFac = fileOrder[i];
+			tempStr = tempFac.GetCategory();
+		
+			for(j = 0; j < tempStr.size(); ++j){
+			
+				if(isalpha(tempStr.at(j))){
+				
+					tempStr.at(j) = toupper(tempStr.at(j));
+				}
+			}
+		
+			if(facCat == tempStr){
+			
+				cout << left << "|" << setw(13) << tempFac.GetID() << "|";
+				cout << setw(25) << tempFac.GetFName() << "|";
+				cout << setw(21) << tempFac.GetBName() << "|";
+				cout << setw(25) << tempFac.GetCategory() << "|" << endl;
+				++numMats;
+				
+			}
+			else{
+			
+				continue;
+			}
+			
+		}
+	
+		cout << "+---------------------------------------------------------------------------------------+" << endl;
+	
+		if(numMats == 0){
+		
+			cout << "No matches found for any facilities in category " << facCatCopy << "." << endl;
+			cout << "Double check that you spelled the facility category correctly and try again." << endl;
+		}
+		else{
+		
+			cout << "Total Matches: " << numMats << endl << endl;
+		}
 	}
 	
 }
@@ -561,66 +590,73 @@ void HashTable::PrintCategoryReport(){
 	string tempStr, tempStr2;
 	Category tempCat;
 	
-	for(i = 0; i < fileOrder.size(); ++i){
+	if(fileOrder.empty() == 1){
 		
-		int check = 0;
-		tempFac = fileOrder[i];
-		tempStr = tempFac.GetCategory();
+		cout << endl << "There no accepted facility records in database." << endl;
+	}
+	else{
+	
+		for(i = 0; i < fileOrder.size(); ++i){
+		
+			int check = 0;
+			tempFac = fileOrder[i];
+			tempStr = tempFac.GetCategory();
 		
 		
-		if(categories.size() == 0){
+			if(categories.size() == 0){
 			
-			tempCat.categoryName = tempStr;
-			tempCat.total = 1;
-			categories.push_back(tempCat);
-		}
-		else{
-			
-			for(j = 0; j < categories.size(); ++j){
-				
-				tempCat = categories[j];
-				tempStr2 = tempCat.categoryName;
-				
-				if(tempStr2 == tempStr){
-					
-					++tempCat.total;
-					categories[j] = tempCat;
-					check = 1;
-					break;
-				}
-			}
-			
-			if(check == 0){
-				
 				tempCat.categoryName = tempStr;
 				tempCat.total = 1;
 				categories.push_back(tempCat);
 			}
+			else{
+			
+				for(j = 0; j < categories.size(); ++j){
+				
+					tempCat = categories[j];
+					tempStr2 = tempCat.categoryName;
+				
+					if(tempStr2 == tempStr){
+					
+						++tempCat.total;
+						categories[j] = tempCat;
+						check = 1;
+						break;
+					}
+				}
+			
+				if(check == 0){
+				
+					tempCat.categoryName = tempStr;
+					tempCat.total = 1;
+					categories.push_back(tempCat);
+				}
+			}
+			
 		}
+	
+	
+		cout << endl << "          <<< Facility Category Report >>>           " << endl;
+		cout << "+---------------------------------------------------+" << endl;
+		cout << "|         Category         |  Count  |  Percentage  |" << endl;
+		cout << "|---------------------------------------------------|" << endl;
+	
+		for(i = 0; i < categories.size(); ++i){
 		
+			tempCat = categories[i];
+		
+			float percent = (static_cast<float>(tempCat.total) / static_cast<float>(fileOrder.size())) * 100;		//percents that aren't whole numbers still haven't been tested
+		
+			cout << left << "|" << setw(26) << tempCat.categoryName << "|";
+			cout << setw(9) << tempCat.total << "|";
+			cout << fixed << setprecision(1) << percent << "%         |" << endl;
+		
+		}
+	
+		cout << "|---------------------------------------------------|" << endl;
+		cout << "|Total                     |" << setw(9) << fileOrder.size() << "|100.0%        |" << endl;
+		cout << "+---------------------------------------------------+" << endl;
 	}
-	
-	
-	cout << endl << "          <<< Facility Category Report >>>           " << endl;
-	cout << "+---------------------------------------------------+" << endl;
-	cout << "|         Category         |  Count  |  Percentage  |" << endl;
-	cout << "|---------------------------------------------------|" << endl;
-	
-	for(i = 0; i < categories.size(); ++i){
-		
-		tempCat = categories[i];
-		
-		float percent = (static_cast<float>(tempCat.total) / static_cast<float>(fileOrder.size())) * 100;		//percents that aren't whole numbers still haven't been tested
-		
-		cout << left << "|" << setw(26) << tempCat.categoryName << "|";
-		cout << setw(9) << tempCat.total << "|";
-		cout << fixed << setprecision(1) << percent << "%         |" << endl;
-		
-	}
-	
-	cout << "|---------------------------------------------------|" << endl;
-	cout << "|Total                     |" << setw(9) << fileOrder.size() << "|100.0%        |" << endl;
-	cout << "+---------------------------------------------------+" << endl;
 	
 }
 
