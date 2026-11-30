@@ -1,11 +1,11 @@
 Test Results Log
 
-Test 1 (11/4/26)
+Test 1
 
 Description:
 
 This test was to see if the menu in 'main.cpp' correctly handled invalid menu
-input.
+input. (10.4.2 in the Project 2 project page)
 
 Input:
 
@@ -41,6 +41,7 @@ Description:
 
 This test was to see if the menu in 'main.cpp' correctly handled invalid menu
 input because the last test failed. This test also includes a blank line.
+(10.4.2 in the Project 2 project page)
 
 Input:
 
@@ -54,7 +55,7 @@ A
 a
 abcd
 ABCD
-
+(blank)
 
 Expected Result:
 
@@ -74,22 +75,25 @@ Test 3
 Description:
 
 This test was to see how storeFacility() reacted to a different .txt file.
+(Most of 10.2, except not found ID search and name and category searches
+that match) 
 
 Input:
 
 facilities(test3).txt
 
-Expected Output:
+Expected Result:
 
 The function should reject 8 files and print warning messages for each while still
 putting the other files into the hash table.
 
-Actual Output:
+Actual Result:
 
 The program compiled, but crashed halfway through the warning messages. I'm assuming because
 of line 12, since the code is hard coded to think that the file will only give it a 
 facility ID with 4 characters. This needs to be fixed.
 
+Pass or Fail: Fail
 
 Test 4
 
@@ -101,19 +105,20 @@ Line 12 in facilities(test3).txt only had 3 bars ( | ) in it, which is what made
 the new test file, facilities(test3 with 4th bar in line 12).txt, includes a 4th bar. This
 test can also tell us if the Facility Category Report output message correctly calculates and
 outputs the right percentages for a different facilities file.
+(Most of 10.2, except not found ID search and name and category searches that match)
 
 Input:
 
 facilities(test3 with 4th bar in line 12).txt
 
-Expected Output:
+Expected Result:
 
 The function should reject 8 files and print warning messages for each while still
 putting the other files into the hash table. The Facility Category Report should output the
 how much that each specific category makes up in the accepted facilities by percentages. These
 percentages should be correct to one decimal, even if they don't come out to a whole number.
 
-Actual Output:
+Actual Result:
 
 The program compiles and runs correctly, and the Facility Category Report outputted perfectly,
 with all of the percentages correct even though they weren't whole numbers. However, the storeFacility()
@@ -121,3 +126,57 @@ function only rejected 7 of the 8 facilities that it was expected to. Line 4 (ex
 was accepted even though its facility was "F00f". The warning messages for the other 7 facilities rejected
 were correct, but the messages themselves are extremely vague, so I'm planning to change them. I might need
 to also find a way for the program not to break when there are less than 4 bars.
+
+Pass or Fail: Fail
+
+Test 5
+
+Description:
+
+This test is to confirm that the program runs without a file named "facilities.txt" present
+in the same directory and that the menu options that pertain to HashTable.h all tell the user
+that no facilities have been accepted. (10.1.2 (for facilities.txt))
+
+Input:
+
+All the data files expect facilities.txt
+
+Expected Result:
+
+The program should compile correctly and run without any errors, telling the user that 
+facilities.txt had a error while loading. The menu options relating to facilities.txt
+(1-4) should tell us that no facilities were accepted (hTable has only empty buckets and
+fileOrder is an empty vector).
+
+Actual Result:
+
+The program ran as expected.
+
+Pass or Fail: Pass
+
+
+Test 6
+
+Description:
+
+This test is to confirm that the program runs with an empty "facilities.txt" file
+and that the menu options that pertain to HashTable.h all tell the user that no
+facilities have been accepted. (10.1.5 (for facilities.txt))
+
+Input:
+
+facilities(empty).txt
+
+Expected Result:
+
+The program should compile correctly and run without errors, telling the user that
+it was able to open a facilities.txt file. However, the load summary for the file
+will contain only zeros, except Hash Table Capacity, (because the storeFacility()
+function doesn't run with blank lines) and all the menu options will say that no
+facilities have been accepted.
+
+Actual Result:
+
+The program ran as expected.
+
+Pass or Fail: Pass
