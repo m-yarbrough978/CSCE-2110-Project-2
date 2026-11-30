@@ -127,8 +127,6 @@ int main (){
 		
 		//add load summary
 	}
-
-	DepartmentTree departments;
 	
 	string choice;
 	
@@ -305,37 +303,37 @@ int main (){
 		}
 		else if(choice == "9"){
 			
-			menuAddDepartment(departments);
+		
 			
 		}
 		else if(choice == "10"){
 			
-			menuSearchDepartment(departments);
+		
 			
 		}
 		else if(choice == "11"){
 			
-			menuDisplayHierarchy(departments);
+		
 			
 		}
 		else if(choice == "12"){
 			
-			menuPreorder(departments);
+		
 			
 		}
 		else if(choice == "13"){
 			
-			menuPostorder(departments);
+		
 			
 		}
 		else if(choice == "14"){
 			
-			menuLevelOrder(departments);
+		
 			
 		}
 		else if(choice == "15"){
 			
-			menuDepartmentStatistics(departments);
+		
 			
 		}
 		else if(choice == "16"){
