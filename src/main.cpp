@@ -281,7 +281,15 @@ int main (){
 		}
 			
 		else if(choice == "8"){
-			
+
+			string start;
+			string desitnation;
+
+			cout << "\nEnter starting building: ";
+			getline(cin, destination);
+
+			PathResult result = shortestPath(graph, start, destination);
+			displayPath(result, start, destination);
 			
 			
 		else if(choice == "9"){
