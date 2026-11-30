@@ -59,11 +59,11 @@ main.cpp components and linking between files
 
 Team Member: Dabira Olubobola 
 
-Modules Owned- 
-DepartmentMenu.h 
-DepartmentMenu.cpp 
-StringUtils.h 
-StringUtils.cpp 
+module Owned- 6.6 
+module 6.6 
 
-Shared Work Contributions- 
 
+
+Shared Work Contributions-  
+Wiring the department options into the main.cpp menu
+Valgrind memory check of the tree module
