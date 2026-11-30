@@ -1,6 +1,6 @@
 // DepartmentMenu.cpp
 // Purpose: Implementation of the department menu handlers.
-// Author:  Dabira Olubobola (Member C)  
+// Author:  Dabira olubobola (Member C)
 
 #include "DepartmentMenu.h"
 #include "StringUtils.h"

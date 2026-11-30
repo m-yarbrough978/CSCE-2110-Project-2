@@ -1,5 +1,5 @@
 // Purpose: Implementation of the general department tree (see DepartmentTree.h).
-// Author:  Dabira Olubobola (Member C)
+// Author:  Dabira Olubobola 
 
 #include "DepartmentTree.h"
 #include "StringUtils.h"
