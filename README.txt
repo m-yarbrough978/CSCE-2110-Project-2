@@ -21,17 +21,21 @@ change the specific .open("") line in main.cpp to the name of the file
 you want to test.
 4. Make sure that PowerShell is currently in the folder where the source
 and header files are
-5. **Type this line into PowerShell :
+5. *Type this line into PowerShell :
 
-	g++ main.cpp HashTable.h HashTable.cpp Facility.h Facility.cpp BFS.h BFS.cpp DepartmentMenu.cpp DepartmentMenu.h CampusGraph.h CampusGraph.cpp DepartmentTree.h DepartmentTree.cpp DepartmentNode.h StringUtils.h StringUtils.cpp -o CampNav+FacDir.exe
+**
+	g++ main.cpp HashTable.h HashTable.cpp Facility.h Facility.cpp BFS.h BFS.cpp DepartmentMenu.cpp DepartmentMenu.h CampusGraph.h CampusGraph.cpp DepartmentTree.h DepartmentTree.cpp DepartmentNode.h StringUtils.h StringUtils.cpp
 
-6. Run the executable file by typing it ".\CampNav+FacDir.exe" into PowerShell
+6. Run the executable file by typing it ".\a.exe" into PowerShell
 
-**If the 4 data files that are opened are changed for testing, make sure to
+*If the 4 data files that are opened are changed for testing, make sure to
 compile the code using the same line, EXCEPT the -o CampNav+FacDir.exe at
 the end. The program will not compile if you change something in the code
 and try to compile it again with the -o ... at the end because it might
 think it remembers an old version of the code.
+
+**Don't compile DepartmentTree.h, DepartmentTree.cpp, DepartmentNode.h, StringUtils.h, StringUtils.cpp, DepartmentMenu.cpp,
+and DepartmentMenu.h with the other files because they will cause a compilation error
 
 Directory Layout
 
