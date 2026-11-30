@@ -56,6 +56,18 @@ Shared Work Contributions-
 
 main.cpp components and linking between files
 
+updated menu options within main.cpp (6-8)
+
+merged BFS.cpp/.h and CampusGraph.cpp/.h to main branch from jayden branch
+
+
+Reflection- 
+I worked on implementing the campus graph using an adjacency list to represent buildings and their connections. I also worked 
+on displaying graph statistics, including the number of buildings, connections, and each building's degree. I also implemented 
+BFS to find reachable buildings and determine the shortest path between two locations. This involved using a queue, tracking 
+visited buildings, and calculating distances. One challenge was making sure the graph, BFS, and shortest path functions worked 
+together correctly. 
+
 
 Team Member: Dabira Olubobola 
 
