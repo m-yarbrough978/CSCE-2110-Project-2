@@ -1,29 +1,79 @@
- DepartmentTree.cpp
-// Purpose: Implementation of the general department tree (see DepartmentTree.h).
+// DepartmentTree.cpp
+// Purpose: Implementation of the department general tree: file loading
+//          and validation, add, search, traversals, display, statistics,
+//          and memory cleanup.
 // Author:  Dabira Olubobola (Member C)
 
 #include "DepartmentTree.h"
-#include "StringUtils.h"
 
 #include <fstream>
-#include <iostream>
 #include <queue>
 
-// Starts with no root (empty tree).
-DepartmentTree::DepartmentTree() : root(nullptr) {}
+// ---------------------------------------------------------------------------
+// Utility helpers
+// ---------------------------------------------------------------------------
+namespace dept_util {
 
-// Releases all nodes.
+// Removes leading/trailing spaces, tabs, carriage returns, and newlines.
+std::string trim(const std::string& s) {
+    const std::string ws = " \t\r\n";
+    std::size_t start = s.find_first_not_of(ws);
+    if (start == std::string::npos) return "";
+    std::size_t end = s.find_last_not_of(ws);
+    return s.substr(start, end - start + 1);
+}
+
+// Returns a copy with ASCII letters converted to lowercase.
+std::string toLower(const std::string& s) {
+    std::string r = s;
+    for (char& c : r) {
+        if (c >= 'A' && c <= 'Z') c = static_cast<char>(c - 'A' + 'a');
+    }
+    return r;
+}
+
+} // namespace dept_util
+
+using dept_util::trim;
+using dept_util::toLower;
+
+namespace {
+// Splits a line on '|' into raw fields (an empty trailing field is kept,
+// so "A|B|" gives three fields).
+std::vector<std::string> splitFields(const std::string& line) {
+    std::vector<std::string> fields;
+    std::string current;
+    for (char c : line) {
+        if (c == '|') {
+            fields.push_back(current);
+            current.clear();
+        } else {
+            current += c;
+        }
+    }
+    fields.push_back(current);
+    return fields;
+}
+} // namespace
+
+// ---------------------------------------------------------------------------
+// Construction / destruction
+// ---------------------------------------------------------------------------
+
+// Creates an empty tree.
+DepartmentTree::DepartmentTree() : root(nullptr), count(0) {}
+
+// Frees every node in the tree.
 DepartmentTree::~DepartmentTree() {
-    destroy(root);
+    destroyRec(root);
     root = nullptr;
+    count = 0;
 }
 
 // Deletes children first, then the node itself (postorder).
-void DepartmentTree::destroy(DepartmentNode* node) {
+void DepartmentTree::destroyRec(DepartmentNode* node) {
     if (node == nullptr) return;
-    for (std::size_t i = 0; i < node->children.size(); ++i) {
-        destroy(node->children[i]);
-    }
+    for (DepartmentNode* child : node->children) destroyRec(child);
     delete node;
 }
 
@@ -31,25 +81,27 @@ void DepartmentTree::destroy(DepartmentNode* node) {
 // Loading
 // ---------------------------------------------------------------------------
 
-// Reads departments.txt line by line with getline, validates each record
-// using the Section 5.5 rules, and prints warnings plus a load summary.
-void DepartmentTree::loadFromFile(const std::string& path, const std::string& displayName) {
-    std::ifstream in(path.c_str());
+// Reads departments.txt line by line, validating each record.
+void DepartmentTree::loadFromFile(const std::string& path, const std::string& displayName,
+                                  std::ostream& out) {
+    int accepted = 0;
+    int rejected = 0;
+
+    std::ifstream in(path);
     if (!in) {
-        std::cout << "ERROR: Could not open " << displayName
-                  << " (" << path << "). Treating it as empty." << std::endl;
-        std::cout << displayName << ": 0 accepted, 0 rejected" << std::endl;
+        out << "Error: could not open " << displayName
+            << "; treating it as empty.\n";
+        out << displayName << ": " << accepted << " accepted, "
+            << rejected << " rejected\n";
         return;
     }
 
     std::string line;
     int lineNumber = 0;
-    int accepted = 0;
-    int rejected = 0;
-
     while (std::getline(in, line)) {
         ++lineNumber;
-        if (isBlankOrComment(line)) continue;
+        std::string trimmed = trim(line);
+        if (trimmed.empty() || trimmed[0] == '#') continue;   // blank or comment
 
         std::vector<std::string> fields = splitFields(line);
         std::string reason;
@@ -57,36 +109,34 @@ void DepartmentTree::loadFromFile(const std::string& path, const std::string& di
         if (fields.size() != 2) {
             reason = "expected 2 fields (DepartmentName|ParentName), found "
                      + std::to_string(fields.size());
-        } else if (fields[0].empty()) {
-            reason = "department name is empty";
-        } else if (fields[1].empty()) {
-            reason = "parent name is empty";
         } else {
-            const std::string& name = fields[0];
-            const std::string& parent = fields[1];
-            bool parentIsNone = equalsIgnoreCase(parent, "NONE");
-            AddResult result;
-
-            if (parentIsNone) {
-                result = addRoot(name);
-            } else if (root == nullptr) {
-                result = ADD_ROOT_NEEDS_NONE;
+            std::string name = trim(fields[0]);
+            std::string parent = trim(fields[1]);
+            if (name.empty()) {
+                reason = "empty department name";
+            } else if (parent.empty()) {
+                reason = "empty parent name";
             } else {
-                result = addDepartment(name, parent);
-            }
-
-            switch (result) {
-                case ADD_OK: break;
-                case ADD_EMPTY_NAME:
-                    reason = "department name is empty"; break;
-                case ADD_DUPLICATE_NAME:
-                    reason = "duplicate department name '" + name + "'"; break;
-                case ADD_UNKNOWN_PARENT:
-                    reason = "unknown parent '" + parent + "' (not accepted on an earlier line)"; break;
-                case ADD_ROOT_ALREADY_EXISTS:
-                    reason = "a root department already exists; parent NONE is only allowed for the first department"; break;
-                case ADD_ROOT_NEEDS_NONE:
-                    reason = "first department must use NONE as parent; unknown parent '" + parent + "'"; break;
+                switch (addFromRecord(name, parent)) {
+                    case AddResult::Added:
+                        break;
+                    case AddResult::NeedsNoneRoot:
+                        reason = "first department must use NONE as parent (unknown parent '"
+                                 + parent + "')";
+                        break;
+                    case AddResult::RootExists:
+                        reason = "root already exists; parent NONE is only allowed for the first department";
+                        break;
+                    case AddResult::UnknownParent:
+                        reason = "unknown parent '" + parent + "'";
+                        break;
+                    case AddResult::Duplicate:
+                        reason = "duplicate department name '" + name + "'";
+                        break;
+                    case AddResult::EmptyName:
+                        reason = "empty department name";
+                        break;
+                }
             }
         }
 
@@ -94,224 +144,240 @@ void DepartmentTree::loadFromFile(const std::string& path, const std::string& di
             ++accepted;
         } else {
             ++rejected;
-            std::cout << "WARNING: " << displayName << " line " << lineNumber
-                      << ": " << reason << std::endl;
+            out << "Warning: " << displayName << " line " << lineNumber
+                << ": " << reason << " -- record skipped.\n";
         }
     }
 
-    std::cout << displayName << ": " << accepted << " accepted, "
-              << rejected << " rejected" << std::endl;
+    out << displayName << ": " << accepted << " accepted, "
+        << rejected << " rejected\n";
 }
 
-// ---------------------------------------------------------------------------
-// Insertion and search
-// ---------------------------------------------------------------------------
+// Applies the file rules: the first department uses NONE; later ones
+// need an earlier accepted parent. Check order: unknown reference, then duplicate.
+AddResult DepartmentTree::addFromRecord(const std::string& rawName, const std::string& rawParent) {
+    std::string name = trim(rawName);
+    std::string parentName = trim(rawParent);
+    if (name.empty()) return AddResult::EmptyName;
 
-// Creates the root if the tree is empty.
-AddResult DepartmentTree::addRoot(const std::string& name) {
-    std::string clean = trim(name);
-    if (clean.empty()) return ADD_EMPTY_NAME;
-    if (root != nullptr) {
-        // A name clash with the existing root is reported as a duplicate.
-        if (find(clean) != nullptr) return ADD_DUPLICATE_NAME;
-        return ADD_ROOT_ALREADY_EXISTS;
+    bool parentIsNone = (toLower(parentName) == "none");
+
+    if (root == nullptr) {
+        if (!parentIsNone) return AddResult::NeedsNoneRoot;
+        root = new DepartmentNode(name, nullptr, 0);
+        ++count;
+        return AddResult::Added;
     }
-    root = new DepartmentNode(clean, nullptr);
-    return ADD_OK;
+
+    if (parentIsNone) return AddResult::RootExists;
+
+    DepartmentNode* parent = findMutable(parentName);
+    if (parent == nullptr) return AddResult::UnknownParent;
+    if (findMutable(name) != nullptr) return AddResult::Duplicate;
+
+    parent->children.push_back(new DepartmentNode(name, parent, parent->depth + 1));
+    ++count;
+    return AddResult::Added;
 }
 
-// Appends a new child to the parent's children (keeps insertion order).
-AddResult DepartmentTree::addDepartment(const std::string& name, const std::string& parentName) {
-    std::string clean = trim(name);
-    std::string cleanParent = trim(parentName);
-    if (clean.empty()) return ADD_EMPTY_NAME;
+// Menu add: an empty tree takes the name as root; otherwise the parent
+// must exist and the name must be new. The tree is unchanged on error.
+AddResult DepartmentTree::addDepartment(const std::string& rawName, const std::string& rawParent) {
+    std::string name = trim(rawName);
+    if (name.empty()) return AddResult::EmptyName;
 
-    DepartmentNode* parent = find(cleanParent);
-    if (parent == nullptr) return ADD_UNKNOWN_PARENT;
-    if (find(clean) != nullptr) return ADD_DUPLICATE_NAME;
+    if (root == nullptr) {
+        root = new DepartmentNode(name, nullptr, 0);
+        ++count;
+        return AddResult::Added;
+    }
 
-    parent->children.push_back(new DepartmentNode(clean, parent));
-    return ADD_OK;
+    if (findMutable(name) != nullptr) return AddResult::Duplicate;
+    DepartmentNode* parent = findMutable(rawParent);
+    if (parent == nullptr) return AddResult::UnknownParent;
+
+    parent->children.push_back(new DepartmentNode(name, parent, parent->depth + 1));
+    ++count;
+    return AddResult::Added;
 }
 
-// Public search entry point (trimmed, case-insensitive).
-DepartmentNode* DepartmentTree::find(const std::string& name) const {
-    return findHelper(root, trim(name));
-}
+// ---------------------------------------------------------------------------
+// Search
+// ---------------------------------------------------------------------------
 
-// Recursive preorder search.
-DepartmentNode* DepartmentTree::findHelper(DepartmentNode* node, const std::string& name) const {
+// Recursive preorder search comparing lowercase names.
+DepartmentNode* DepartmentTree::findRec(DepartmentNode* node, const std::string& lowerName) {
     if (node == nullptr) return nullptr;
-    if (equalsIgnoreCase(node->name, name)) return node;
-    for (std::size_t i = 0; i < node->children.size(); ++i) {
-        DepartmentNode* found = findHelper(node->children[i], name);
-        if (found != nullptr) return found;
+    if (toLower(node->name) == lowerName) return node;
+    for (DepartmentNode* child : node->children) {
+        DepartmentNode* hit = findRec(child, lowerName);
+        if (hit != nullptr) return hit;
     }
     return nullptr;
 }
 
-// Counts parent links up to the root.
-int DepartmentTree::depthOf(const DepartmentNode* node) const {
-    int depth = 0;
-    while (node != nullptr && node->parent != nullptr) {
-        ++depth;
-        node = node->parent;
-    }
-    return depth;
+// Trims and lowercases the name, then searches the tree.
+DepartmentNode* DepartmentTree::findMutable(const std::string& name) const {
+    std::string key = toLower(trim(name));
+    if (key.empty()) return nullptr;
+    return findRec(root, key);
 }
 
-// Prints the details required by TREE-4.
-void DepartmentTree::printSearchResult(const std::string& name) const {
-    if (root == nullptr) {
-        std::cout << "No departments are loaded." << std::endl;
-        return;
-    }
-    DepartmentNode* node = find(name);
-    if (node == nullptr) {
-        std::cout << "Department not found: " << trim(name) << std::endl;
-        return;
-    }
-    std::cout << "Department found:" << std::endl;
-    std::cout << "  Name:        " << node->name << std::endl;
-    std::cout << "  Parent:      " << (node->parent ? node->parent->name : "None") << std::endl;
-    std::cout << "  Children:    " << node->children.size() << std::endl;
-    std::cout << "  Depth:       " << depthOf(node) << std::endl;
+// Public read-only search.
+const DepartmentNode* DepartmentTree::find(const std::string& name) const {
+    return findMutable(name);
 }
+
+// True when no departments are loaded.
+bool DepartmentTree::isEmpty() const { return root == nullptr; }
+
+// Returns the root (nullptr when empty).
+const DepartmentNode* DepartmentTree::getRoot() const { return root; }
 
 // ---------------------------------------------------------------------------
-// Display and traversals
+// Traversals
 // ---------------------------------------------------------------------------
 
-// Preorder display with 4 spaces of indentation per depth level.
-void DepartmentTree::displayHierarchy() const {
-    if (root == nullptr) {
-        std::cout << "No departments are loaded." << std::endl;
-        return;
-    }
-    displayHelper(root, 0);
-}
-
-// Prints this node indented, then its children in insertion order.
-void DepartmentTree::displayHelper(const DepartmentNode* node, int depth) const {
-    std::cout << std::string(static_cast<std::size_t>(depth) * 4, ' ') << node->name << std::endl;
-    for (std::size_t i = 0; i < node->children.size(); ++i) {
-        displayHelper(node->children[i], depth + 1);
-    }
-}
-
-// Preorder: visit node, then children left to right.
-std::vector<std::string> DepartmentTree::preorder() const {
-    std::vector<std::string> out;
-    preorderHelper(root, out);
-    return out;
-}
-
-void DepartmentTree::preorderHelper(const DepartmentNode* node, std::vector<std::string>& out) const {
+// Visit node, then each child in insertion order.
+void DepartmentTree::preorderRec(const DepartmentNode* node, std::vector<const DepartmentNode*>& out) {
     if (node == nullptr) return;
-    out.push_back(node->name);
-    for (std::size_t i = 0; i < node->children.size(); ++i) {
-        preorderHelper(node->children[i], out);
-    }
+    out.push_back(node);
+    for (const DepartmentNode* child : node->children) preorderRec(child, out);
 }
 
-// Postorder: children left to right, then the node.
-std::vector<std::string> DepartmentTree::postorder() const {
-    std::vector<std::string> out;
-    postorderHelper(root, out);
-    return out;
-}
-
-void DepartmentTree::postorderHelper(const DepartmentNode* node, std::vector<std::string>& out) const {
+// Visit each child in insertion order, then the node.
+void DepartmentTree::postorderRec(const DepartmentNode* node, std::vector<const DepartmentNode*>& out) {
     if (node == nullptr) return;
-    for (std::size_t i = 0; i < node->children.size(); ++i) {
-        postorderHelper(node->children[i], out);
-    }
-    out.push_back(node->name);
+    for (const DepartmentNode* child : node->children) postorderRec(child, out);
+    out.push_back(node);
 }
 
-// Level-order: breadth-first using a queue, siblings in insertion order.
-std::vector<std::string> DepartmentTree::levelOrder() const {
-    std::vector<std::string> out;
-    if (root == nullptr) return out;
+// Returns nodes in preorder.
+std::vector<const DepartmentNode*> DepartmentTree::preorder() const {
+    std::vector<const DepartmentNode*> result;
+    preorderRec(root, result);
+    return result;
+}
+
+// Returns nodes in postorder.
+std::vector<const DepartmentNode*> DepartmentTree::postorder() const {
+    std::vector<const DepartmentNode*> result;
+    postorderRec(root, result);
+    return result;
+}
+
+// Returns nodes level by level using a queue; siblings in insertion order.
+std::vector<const DepartmentNode*> DepartmentTree::levelOrder() const {
+    std::vector<const DepartmentNode*> result;
+    if (root == nullptr) return result;
     std::queue<const DepartmentNode*> q;
     q.push(root);
     while (!q.empty()) {
         const DepartmentNode* node = q.front();
         q.pop();
-        out.push_back(node->name);
-        for (std::size_t i = 0; i < node->children.size(); ++i) {
-            q.push(node->children[i]);
-        }
+        result.push_back(node);
+        for (const DepartmentNode* child : node->children) q.push(child);
     }
-    return out;
-}
-
-// Prints a numbered traversal sequence without indentation.
-void DepartmentTree::printTraversal(const std::string& title,
-                                    const std::vector<std::string>& names) const {
-    if (names.empty()) {
-        std::cout << "No departments are loaded." << std::endl;
-        return;
-    }
-    std::cout << title << ":" << std::endl;
-    for (std::size_t i = 0; i < names.size(); ++i) {
-        std::cout << names[i] << std::endl;
-    }
-    std::cout << "Total visited: " << names.size() << std::endl;
+    return result;
 }
 
 // ---------------------------------------------------------------------------
 // Statistics
 // ---------------------------------------------------------------------------
 
-int DepartmentTree::countNodes() const { return countNodesHelper(root); }
+// Number of departments in the tree.
+int DepartmentTree::totalDepartments() const { return count; }
 
-// Counts this node plus all descendants.
-int DepartmentTree::countNodesHelper(const DepartmentNode* node) const {
-    if (node == nullptr) return 0;
-    int total = 1;
-    for (std::size_t i = 0; i < node->children.size(); ++i) {
-        total += countNodesHelper(node->children[i]);
-    }
-    return total;
-}
-
-int DepartmentTree::countLeaves() const { return countLeavesHelper(root); }
-
-// A leaf has no children (a root-only tree has one leaf).
-int DepartmentTree::countLeavesHelper(const DepartmentNode* node) const {
-    if (node == nullptr) return 0;
-    if (node->children.empty()) return 1;
+// Number of nodes with no children (a root-only tree has 1 leaf).
+int DepartmentTree::leafCount() const {
     int leaves = 0;
-    for (std::size_t i = 0; i < node->children.size(); ++i) {
-        leaves += countLeavesHelper(node->children[i]);
+    for (const DepartmentNode* node : preorder()) {
+        if (node->children.empty()) ++leaves;
     }
     return leaves;
 }
 
-int DepartmentTree::height() const { return heightHelper(root); }
-
-// Height in edges: empty = -1, single node = 0.
-int DepartmentTree::heightHelper(const DepartmentNode* node) const {
-    if (node == nullptr) return -1;
-    int best = -1;
-    for (std::size_t i = 0; i < node->children.size(); ++i) {
-        int h = heightHelper(node->children[i]);
-        if (h > best) best = h;
+// Maximum depth of any node; -1 when the tree is empty.
+int DepartmentTree::height() const {
+    int h = -1;
+    for (const DepartmentNode* node : preorder()) {
+        if (node->depth > h) h = node->depth;
     }
-    return best + 1;
+    return h;
 }
 
-// Prints TREE-8 statistics, with N/A height for an empty tree.
-void DepartmentTree::printStatistics() const {
+// ---------------------------------------------------------------------------
+// Display
+// ---------------------------------------------------------------------------
+
+// Preorder listing, four spaces of indentation per depth level.
+void DepartmentTree::displayHierarchy(std::ostream& out) const {
     if (root == nullptr) {
-        std::cout << "No departments are loaded." << std::endl;
-        std::cout << "Total departments: 0" << std::endl;
-        std::cout << "Leaf departments: 0" << std::endl;
-        std::cout << "Tree height: N/A" << std::endl;
+        out << "The department tree is empty.\n";
         return;
     }
-    std::cout << "Total departments: " << countNodes() << std::endl;
-    std::cout << "Leaf departments: " << countLeaves() << std::endl;
-    std::cout << "Tree height: " << height() << std::endl;
+    out << "Department hierarchy:\n";
+    for (const DepartmentNode* node : preorder()) {
+        out << std::string(static_cast<std::size_t>(node->depth) * 4, ' ')
+            << node->name << '\n';
+    }
+}
+
+// Shows name, parent (None for root), direct-child count, and depth.
+void DepartmentTree::displaySearch(const std::string& name, std::ostream& out) const {
+    const DepartmentNode* node = find(name);
+    if (node == nullptr) {
+        out << "Department not found: " << trim(name) << '\n';
+        return;
+    }
+    out << "Department found:\n";
+    out << "  Name:        " << node->name << '\n';
+    out << "  Parent:      " << (node->parent ? node->parent->name : std::string("None")) << '\n';
+    out << "  Children:    " << node->children.size() << '\n';
+    out << "  Depth:       " << node->depth << '\n';
+}
+
+// Prints a traversal as one line: A -> B -> C, plus a count.
+void DepartmentTree::printSequence(const std::string& title,
+                                   const std::vector<const DepartmentNode*>& seq,
+                                   std::ostream& out) {
+    if (seq.empty()) {
+        out << "The department tree is empty.\n";
+        return;
+    }
+    out << title << ":\n";
+    for (std::size_t i = 0; i < seq.size(); ++i) {
+        if (i > 0) out << " -> ";
+        out << seq[i]->name;
+    }
+    out << "\nDepartments visited: " << seq.size() << '\n';
+}
+
+// Preorder sequence without indentation.
+void DepartmentTree::displayPreorder(std::ostream& out) const {
+    printSequence("Preorder traversal", preorder(), out);
+}
+
+// Postorder sequence.
+void DepartmentTree::displayPostorder(std::ostream& out) const {
+    printSequence("Postorder traversal", postorder(), out);
+}
+
+// Level-order sequence.
+void DepartmentTree::displayLevelOrder(std::ostream& out) const {
+    printSequence("Level-order traversal", levelOrder(), out);
+}
+
+// Total departments, leaves, and height (N/A when empty).
+void DepartmentTree::displayStatistics(std::ostream& out) const {
+    if (root == nullptr) {
+        out << "No departments are loaded.\n";
+        out << "Total departments: 0\n";
+        out << "Leaf departments: 0\n";
+        out << "Tree height: N/A\n";
+        return;
+    }
+    out << "Total departments: " << totalDepartments() << '\n';
+    out << "Leaf departments: " << leafCount() << '\n';
+    out << "Tree height: " << height() << '\n';
 }
