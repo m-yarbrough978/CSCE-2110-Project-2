@@ -127,6 +127,8 @@ int main (){
 		
 		//add load summary
 	}
+
+	DepartmentTree departments;
 	
 	string choice;
 	
