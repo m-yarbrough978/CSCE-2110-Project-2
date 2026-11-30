@@ -1,108 +1,107 @@
 // DepartmentMenu.cpp
-// Purpose: Implementation of the department menu handlers.
-// Author:  Dabira Olubobola (Member C)  
+// Purpose: Prompts and messages for the department tree menu options.
+//          Data-structure work stays in DepartmentTree.
+// Author:  Dabira Olubobola  (Member C)
 
 #include "DepartmentMenu.h"
-#include "StringUtils.h"
 
-#include <iostream>
 #include <string>
 
-// Reads a full line (spaces allowed) and trims it. Returns false on EOF.
-static bool readName(const std::string& prompt, std::string& out) {
-    std::cout << prompt;
-    std::string line;
-    if (!std::getline(std::cin, line)) {
-        out.clear();
-        return false;
-    }
-    out = trim(line);
-    return true;
-}
+using dept_util::trim;
 
-// Adds the root when the tree is empty (no parent prompt); otherwise asks
-// for an existing parent. Errors name the problem and leave the tree unchanged.
-void handleAddDepartment(DepartmentTree& tree) {
-    std::string name;
-    readName("Enter new department name: ", name);
+namespace {
+// Prints a prompt and reads one full line; returns the trimmed text
+// (empty on blank input or end of input).
+std::string promptLine(const std::string& prompt, std::istream& in, std::ostream& out) {
+    out << prompt;
+    std::string line;
+    if (!std::getline(in, line)) {
+        in.clear();
+        return "";
+    }
+    return trim(line);
+}
+} // namespace
+
+// Adds a department. An empty tree makes it the root without asking for a parent.
+void menuAddDepartment(DepartmentTree& tree, std::istream& in, std::ostream& out) {
+    std::string name = promptLine("Enter new department name: ", in, out);
     if (name.empty()) {
-        std::cout << "Error: department name cannot be blank." << std::endl;
+        out << "Error: department name cannot be blank.\n";
         return;
     }
 
     if (tree.isEmpty()) {
-        tree.addRoot(name);
-        std::cout << "Tree was empty. '" << name << "' added as the root department." << std::endl;
+        tree.addDepartment(name, "");
+        out << "Added \"" << name << "\" as the root department.\n";
         return;
     }
 
+    // Check the name before asking for a parent so the user gets the error right away.
     if (tree.find(name) != nullptr) {
-        std::cout << "Error: a department named '" << tree.find(name)->name
-                  << "' already exists. Tree unchanged." << std::endl;
+        out << "Error: department \"" << name << "\" already exists. Tree unchanged.\n";
         return;
     }
 
-    std::string parent;
-    readName("Enter parent department name: ", parent);
+    std::string parent = promptLine("Enter parent department name: ", in, out);
     if (parent.empty()) {
-        std::cout << "Error: parent name cannot be blank." << std::endl;
+        out << "Error: parent name cannot be blank.\n";
         return;
     }
 
-    AddResult result = tree.addDepartment(name, parent);
-    switch (result) {
-        case ADD_OK:
-            std::cout << "Added '" << name << "' under '"
-                      << tree.find(parent)->name << "'." << std::endl;
+    switch (tree.addDepartment(name, parent)) {
+        case AddResult::Added: {
+            const DepartmentNode* p = tree.find(parent);
+            out << "Added \"" << name << "\" under \"" << p->name << "\".\n";
             break;
-        case ADD_UNKNOWN_PARENT:
-            std::cout << "Error: unknown parent department '" << parent
-                      << "'. Tree unchanged." << std::endl;
+        }
+        case AddResult::UnknownParent:
+            out << "Error: parent department \"" << parent << "\" not found. Tree unchanged.\n";
             break;
-        case ADD_DUPLICATE_NAME:
-            std::cout << "Error: duplicate department name '" << name
-                      << "'. Tree unchanged." << std::endl;
+        case AddResult::Duplicate:
+            out << "Error: department \"" << name << "\" already exists. Tree unchanged.\n";
             break;
         default:
-            std::cout << "Error: could not add department. Tree unchanged." << std::endl;
+            out << "Error: department could not be added. Tree unchanged.\n";
             break;
     }
 }
 
-// Prompts for a name and prints name, parent, child count, depth.
-void handleSearchDepartment(const DepartmentTree& tree) {
-    std::string name;
-    readName("Enter department name to search: ", name);
+// Searches by name (ignoring case) and shows its details.
+void menuSearchDepartment(const DepartmentTree& tree, std::istream& in, std::ostream& out) {
+    std::string name = promptLine("Enter department name to search: ", in, out);
     if (name.empty()) {
-        std::cout << "Error: department name cannot be blank." << std::endl;
+        out << "Error: department name cannot be blank.\n";
         return;
     }
-    tree.printSearchResult(name);
+    if (tree.isEmpty()) {
+        out << "The department tree is empty.\n";
+        return;
+    }
+    tree.displaySearch(name, out);
 }
 
-// Shows the indented preorder hierarchy.
-void handleDisplayHierarchy(const DepartmentTree& tree) {
-    std::cout << "Department hierarchy:" << std::endl;
-    tree.displayHierarchy();
+// Shows the indented hierarchy.
+void menuDisplayHierarchy(const DepartmentTree& tree, std::ostream& out) {
+    tree.displayHierarchy(out);
 }
 
-// Shows the preorder sequence without indentation.
-void handlePreorder(const DepartmentTree& tree) {
-    tree.printTraversal("Preorder traversal", tree.preorder());
+// Shows the preorder sequence.
+void menuPreorder(const DepartmentTree& tree, std::ostream& out) {
+    tree.displayPreorder(out);
 }
 
 // Shows the postorder sequence.
-void handlePostorder(const DepartmentTree& tree) {
-    tree.printTraversal("Postorder traversal", tree.postorder());
+void menuPostorder(const DepartmentTree& tree, std::ostream& out) {
+    tree.displayPostorder(out);
 }
 
 // Shows the level-order sequence.
-void handleLevelOrder(const DepartmentTree& tree) {
-    tree.printTraversal("Level-order traversal", tree.levelOrder());
+void menuLevelOrder(const DepartmentTree& tree, std::ostream& out) {
+    tree.displayLevelOrder(out);
 }
 
 // Shows total departments, leaves, and height.
-void handleDepartmentStatistics(const DepartmentTree& tree) {
-    std::cout << "Department statistics:" << std::endl;
-    tree.printStatistics();
+void menuDepartmentStatistics(const DepartmentTree& tree, std::ostream& out) {
+    tree.displayStatistics(out);
 }
