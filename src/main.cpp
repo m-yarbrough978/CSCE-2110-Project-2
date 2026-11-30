@@ -24,7 +24,7 @@ Author: Micah Yarbrough, Dabira Olubobola, and Jayden Thompson
 #include "CampusGraph.h"
 #include "BFS.h"
 #include "DepartmentTree.h"
-#include "DepartmentMenu.h" 
+#include "DepartmentMenu.h"
 using namespace std; 
 
 int main (){
@@ -113,22 +113,8 @@ int main (){
 		cout << "Collisions: " << hTab.GetnumCol() << endl << endl;
 	}
 
-	ifstream depFile;
-	depFile.open("departments.txt");
-	
-	if(depFile.fail()){
-		
-		cout << "Error opening departments.txt." << endl;		//add a more meaningful message?
-		
-	}
-	else{
-		
-		cout << "departments.txt loaded successfully." << endl;
-		
-		//add load summary
-	}
-
-	DepartmentTree departments;
+		DepartmentTree departments;		//creates the department tree
+	departments.loadFromFile("departments.txt");	//loads departments, prints warnings and load summary 
 	
 	string choice;
 	
