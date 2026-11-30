@@ -20,6 +20,7 @@ Author: Micah Yarbrough
 #include <iomanip>
 #include <limits>
 #include <cctype>
+#include <cstring>
 
 using namespace std;
 
@@ -29,7 +30,7 @@ class HashTable{
 		int Hash(string facID);					//function that uses the string hash function on a facility ID
 		void StoreFacility(ifstream& facFile);	//function that takes the facility file and puts it into the hash table
 		void Print();							//prints the elements in the hash table using their indices
-		void SearchByID(string facID);			//prints the facilty information for the facility (or facilities) by turing the ID into the key
+		void SearchByID(string facID);			//prints the facilty information for the facility by turning the ID into the key
 		void SearchByName(string facName);		//prints the facility or facilities whose name matches a user-inputted facility name
 		void SearchByCategory(string facCat);	//prints the facility or facilities whose category matches a user-inputted facility category
 		void PrintCategoryReport();				//prints a report that tells us what facility categories are in the hash table and how many facilities are in that category
