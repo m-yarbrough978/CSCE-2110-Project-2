@@ -180,3 +180,33 @@ Actual Result:
 The program ran as expected.
 
 Pass or Fail: Pass
+
+Test 7
+
+Description:
+
+This test was to see how the program reacts to a mass amount of collisions and
+the facilities.txt variation has some duplicate IDs that shouldn't be accepted.
+(10.2)
+
+Input:
+
+facilities(jumbled).txt
+
+Expected Result:
+
+The program should compile and run fine, with the load summary telling us that we
+there were a lot of collisions. Thier should be two facilities rejected and the menu
+options should maintain their functionality.
+
+Actual Result:
+
+The program compilied and ran fine and also did tell us that there were a lot of
+collisions (107). However, the program seemed to be putting every collided facility
+into the same bucket, no matter if it a facility should have already filled it. This
+resulted in menu option 2 not working as expected. Menu options 1, 3-4, and 16 seemed
+to work fine. Another thing that was off was that the last line was accepted when it
+should have been rejected. I believe this is because of the collision strategy not
+working properly.
+
+Pass or Fail: Fail
