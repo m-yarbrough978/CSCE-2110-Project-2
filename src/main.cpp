@@ -283,7 +283,7 @@ int main (){
 		else if(choice == "8"){
 
 			string start;
-			string desitnation;
+			string destination;
 
 			cout << "\nEnter starting building: ";
 			getline(cin, destination);
