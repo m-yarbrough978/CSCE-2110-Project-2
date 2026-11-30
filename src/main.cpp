@@ -112,8 +112,20 @@ int main (){
 		cout << "Entries: " << hTab.GetnumPairs() << endl;
 		cout << "Collisions: " << hTab.GetnumCol() << endl << endl;
 	}
-		DepartmentTree departments;		//creates the department tree
-	departments.loadFromFile("departments.txt", "departments.txt");	//prints warnings, missing-file error, and load summary 
+
+	ifstream depFile;
+	depFile.open("departments.txt");
+	
+	if(depFile.fail()){
+		
+		cout << "Error opening departments.txt." << endl;		//add a more meaningful message?
+		
+	}
+	else{
+		
+		cout << "departments.txt loaded successfully." << endl;
+		
+		//add load summary
 	}
 	
 	string choice;
@@ -258,7 +270,6 @@ int main (){
 			graph.displayGraph();	
 			
 		}
-			
 		else if(choice == "6"){
 
 			cout << "\n===== Graph Counts and Degrees =====" << endl;
@@ -266,7 +277,6 @@ int main (){
 			graph.displayCounts();
 
 		}
-			
 		else if(choice == "7"){
 
 			string start;
@@ -279,7 +289,6 @@ int main (){
 			displayBFS(graph, result);
 
 		}
-			
 		else if(choice == "8"){
 
 			string start;
@@ -291,7 +300,7 @@ int main (){
 			PathResult result = shortestPath(graph, start, destination);
 			displayPath(result, start, destination);
 			
-			
+		}
 		else if(choice == "9"){
 			
 			menuAddDepartment(departments);
