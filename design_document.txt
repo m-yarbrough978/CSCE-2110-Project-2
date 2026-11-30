@@ -37,3 +37,41 @@ the struct key_Fac holding a string variable, facIDK, that is initially "0000" (
 when an accepted facility is found) and a Facility variable, fac, that initially holds the information
 in defined in the Facility classes default constructor (and then overwritten once an accepted facility
 is found).
+
+Facility Category Report
+
+The Facilty Category Report is printed through the PrintCategoryReport function in HashTable.h and accessed
+by the user thorugh menu option 16. The PrintCategoryReport() function looks through the fileOrder vector to
+see all the accepted files' categories, puts categories into the categories vector, and updates the the count
+for each category whrn it encounters a matching category that's already in the categories vector. The function
+then prints a Category Report that shows the categories along with how many accepted facilities are in that
+category and what percentage of the accepted facilities categories this specific category makes up.
+
+Main Classes and Modules
+
+Classes-
+
+Facility
+
+The Facility class is a storage class that only has four string variables (facID, fName, bName, and category),
+as well as a default constructor and mutators and accessors for those variables. 
+
+HashTable
+
+The HashTable class has two vectors, one of structs that acts as the hash table (hTable) and one of the Facility
+class that preserves the order the accepted facilities appear in facilities.txt (fileOrder). The struct that
+hTable uses as its elements (key_Fac) is defined in the private section of this class, as well as some variables
+that are needed for the load summary of facilities.txt (numCol, numReject, and numPairs) and the number of buckets
+in hTable (numBuckets). HashTable has mutators and accessors for these variables (even though they aren't used),
+and also has many functions that complete key tasks of the project, including: storeFacility(), which stores the
+accepted facilities from facilities.txt (or whatever file is loaded from into facFile in main.cpp) into hTable
+and records if there are any collisions, Print(), which prints the accepted facilities in file order, SearchByID(),
+which allows the user to search through the hash table to find a specific facility using the user-specified facility
+ID, SearchByName(), which looks through the accepted facilities to either find any matches for a user-specified
+facility name or confirm that none of the accepted facilities have a matching facility name, SearchByCategory(), which
+looks through the accepted facilities to either find any matches for a user-specified facility category or confirm
+that none of the accepted facilities have a matching facility category, and PrintCategoryReport(), which prints a
+report telling the user what categories the accepted facilities are in, how many facilities are in a category, what
+percentage of the total categories a specific category takes up, and the total, unique categories that the accepted
+facilities have.
+
